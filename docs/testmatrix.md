@@ -22,8 +22,8 @@ Legende: ✅ bestanden · 🟡 teilweise/vorläufig · ❌ fehlgeschlagen · ⬜
 | 14 | IG | Stories ansehen, antworten, Story aus DM | Unverändert, automatisches Weiterspringen geht | ⬜ offen |  |  |
 | 15 | IG | DMs schreiben, Medien senden, Benachrichtigungen | Unverändert | ⬜ offen |  |  |
 | 16 | IG | Ausloggen, einloggen, 2FA, Checkpoint | Erweiterung inaktiv (`never_touch`) | ⬜ offen |  |  |
-| 17 | TT | `tiktok.com` öffnen | Erweiterungs-Startseite statt Für-dich | ✅ Simulator | 05.12.2026 | iPhone 16 Sim (iOS 18.6), nicht eingeloggt: `/` und Tipp auf „Home“ (SPA) → Startseite |
-| 18 | TT | „Folge ich“, Explore, LIVE | Gesperrt | 🟡 teilweise | 05.12.2026 | Mobil: „Entdecken“ ausgeblendet, `/explore` leitet dort auf `/foryou` um → Startseite. Eingeloggt prüfen |
+| 17 | TT | `tiktok.com` öffnen | tiktok.com bleibt, Feed ausgeblendet, Suche/Nachrichten/Profil bedienbar, kein Ton | ⬜ offen | 05.12.2026 | Umgestellt von Erweiterungs-Startseite auf Ausblenden |
+| 18 | TT | „Folge ich“, Explore, LIVE | Gesperrt | 🟡 teilweise | 05.12.2026 | Mobil: „Entdecken“ ausgeblendet, `/explore` leitet dort auf `/foryou` um → Feed ausgeblendet. Eingeloggt prüfen |
 | 19 | TT | „Freunde“ | Erreichbar, Wischen möglich | ⬜ offen |  |  |
 | 20 | TT | `vm.tiktok.com/…`-Link aus iMessage | Einzelvideo, kein Weiterwischen, keine „Mehr Videos“-Leiste | ⬜ offen |  |  |
 | 21 | TT | Suche → Video | Einzelansicht, Zurück führt zur Suche | ⬜ offen |  |  |
@@ -36,13 +36,13 @@ Legende: ✅ bestanden · 🟡 teilweise/vorläufig · ❌ fehlgeschlagen · ⬜
 | 28 | beide | Privates Surfen | Wirkt, wenn dort aktiviert | ⬜ offen |  |  |
 | 29 | beide | Hard Reload auf Video-Seite nach DM-Öffnung | Kontext bleibt (`storage.session`), Einzelansicht | ⬜ offen |  |  |
 | 30 | beide | **Unauffälligkeits-Check** (siehe oben) auf Home, Video, Suche, DM | alle Punkte grün | ⬜ offen |  |  |
-| 31 | TT | Startseite: Suche (mobile Website) | Sucht Personen (`/search/user`), Treffer öffnen Profile im Web; Desktop-Tipp sichtbar | 🟡 teilweise | 05.12.2026 | Simulator, nicht eingeloggt |
+| 31 | TT | Desktop-Website: Suche über die Tab-Leiste | Such-Schublade bildschirmfüllend, Absenden öffnet Treffer | ⬜ offen | 05.12.2026 | Schublade im Browser vermessen, auf dem iPhone prüfen |
 | 32 | TT | Desktop-Website anfordern → Profil, Video-Overlay | Untere Tab-Leiste, 3er-Raster; Video oben, Infos/Kommentare darunter | ✅ Simulator | 05.12.2026 | Nicht eingeloggt; Overlay-Wischen bleibt beim Profil |
-| 33 | TT | Desktop-Website: Video-Seite, Suche, Nachrichten | Video bildschirmfüllend, Aktionen rechts, kein Weiterwischen; Suche/Nachrichten bedienbar | ⬜ offen | 05.12.2026 | Ohne Login Login-Wand bzw. Serverfehler – auf dem iPhone mit Login prüfen |
+| 33 | TT | Desktop-Website: Video-Seite, Suchtreffer, Nachrichten (Avatar-Spalte + Chat) | Video bildschirmfüllend, Aktionen rechts, kein Weiterwischen; Suche/Nachrichten bedienbar | ⬜ offen | 05.12.2026 | Ohne Login Login-Wand bzw. Serverfehler – auf dem iPhone mit Login prüfen |
 
 ## Bekannte Beobachtungen
 
 - **Klick-Schutz:** Taps auf „App öffnen“-Auslöser tun nichts. Wenn sich trotzdem die App oder der App Store öffnet: Debug-Modus an, im Web Inspector das angetippte Element ansehen und in `appTriggers` bzw. `core/app-guard.ts` ergänzen.
-- **TikTok mobile Website:** Videos, Video-Suche und Hashtags leitet TikTok absichtlich in die App (Linker-Strategie, Kacheln ohne `href`). Ohne App landet man im App Store. Die Startseite sucht deshalb mobil nur nach Personen. Empfohlen: „Desktop-Website anfordern“ für tiktok.com – dann funktioniert fast alles im Web, und die Erweiterung passt das Layout ans iPhone an (Einstellung „Desktop-Website ans iPhone anpassen“).
+- **TikTok mobile Website:** Videos, Video-Suche und Hashtags leitet TikTok absichtlich in die App (Linker-Strategie, Kacheln ohne `href`). Ohne App landet man im App Store. Empfohlen: „Desktop-Website anfordern“ für tiktok.com – dann funktioniert fast alles im Web, und die Erweiterung passt das Layout ans iPhone an (Einstellung „Desktop-Website ans iPhone anpassen“).
 - **TikTok zeigt bei automatisiertem Zugriff Puzzle-CAPTCHAs.** Recon deshalb nur kurz und nie im Login-Konto automatisieren.
 - **Simulator:** Das Gerät „iPhone 16“ läuft mit iOS 18.6, das Projekt zielt auf iOS 26. Für den Simulator mit `IPHONEOS_DEPLOYMENT_TARGET=18.0` bauen (siehe README). Code verwendet nichts iOS-26-Spezifisches.

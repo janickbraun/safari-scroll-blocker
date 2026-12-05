@@ -12,11 +12,9 @@
 		0D8EF5D330C4735C002112C1 /* ScrollBlocker Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0D8EF5D230C4735C002112C1 /* ScrollBlocker Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0D8EF5D830C4735C002112C1 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D8EF5D730C4735C002112C1 /* SafariWebExtensionHandler.swift */; };
 		0D8EF5DA30C4735C002112C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5CC30C4735C002112C1 /* Assets.xcassets */; };
-		0D8EF5F030C4735D002112C1 /* start.js in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5E530C4735D002112C1 /* start.js */; };
 		0D8EF5F130C4735D002112C1 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5E630C4735D002112C1 /* popup.js */; };
 		0D8EF5F230C4735D002112C1 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5E730C4735D002112C1 /* background.js */; };
 		0D8EF5F330C4735D002112C1 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5E830C4735D002112C1 /* popup.html */; };
-		0D8EF5F430C4735D002112C1 /* start.html in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5E930C4735D002112C1 /* start.html */; };
 		0D8EF5F530C4735D002112C1 /* ui.css in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5EA30C4735D002112C1 /* ui.css */; };
 		0D8EF5F630C4735D002112C1 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5EB30C4735D002112C1 /* icons */; };
 		0D8EF5F730C4735D002112C1 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 0D8EF5EC30C4735D002112C1 /* manifest.json */; };
@@ -57,11 +55,9 @@
 		0D8EF5D230C4735C002112C1 /* ScrollBlocker Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "ScrollBlocker Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0D8EF5D730C4735C002112C1 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		0D8EF5D930C4735C002112C1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		0D8EF5E530C4735D002112C1 /* start.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = start.js; sourceTree = "<group>"; };
 		0D8EF5E630C4735D002112C1 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = popup.js; sourceTree = "<group>"; };
 		0D8EF5E730C4735D002112C1 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
 		0D8EF5E830C4735D002112C1 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = popup.html; sourceTree = "<group>"; };
-		0D8EF5E930C4735D002112C1 /* start.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = start.html; sourceTree = "<group>"; };
 		0D8EF5EA30C4735D002112C1 /* ui.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = ui.css; sourceTree = "<group>"; };
 		0D8EF5EB30C4735D002112C1 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; path = icons; sourceTree = "<group>"; };
 		0D8EF5EC30C4735D002112C1 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
@@ -129,11 +125,9 @@
 		0D8EF5E430C4735D002112C1 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				0D8EF5E530C4735D002112C1 /* start.js */,
 				0D8EF5E630C4735D002112C1 /* popup.js */,
 				0D8EF5E730C4735D002112C1 /* background.js */,
 				0D8EF5E830C4735D002112C1 /* popup.html */,
-				0D8EF5E930C4735D002112C1 /* start.html */,
 				0D8EF5EA30C4735D002112C1 /* ui.css */,
 				0D8EF5EB30C4735D002112C1 /* icons */,
 				0D8EF5EC30C4735D002112C1 /* manifest.json */,
@@ -240,7 +234,6 @@
 			files = (
 				0D8EF5F830C4735D002112C1 /* _locales in Resources */,
 				0D8EF5FA30C4735D002112C1 /* tiktok.js in Resources */,
-				0D8EF5F030C4735D002112C1 /* start.js in Resources */,
 				0D8EF5F530C4735D002112C1 /* ui.css in Resources */,
 				0D8EF5F330C4735D002112C1 /* popup.html in Resources */,
 				0D8EF5F230C4735D002112C1 /* background.js in Resources */,
@@ -248,7 +241,6 @@
 				0D8EF5F130C4735D002112C1 /* popup.js in Resources */,
 				0D8EF5F930C4735D002112C1 /* instagram.js in Resources */,
 				0D8EF5F630C4735D002112C1 /* icons in Resources */,
-				0D8EF5F430C4735D002112C1 /* start.html in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

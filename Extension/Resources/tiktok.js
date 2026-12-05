@@ -3,10 +3,14 @@
   // src/platforms/tiktok.config.ts
   var USER = "@([A-Za-z0-9._-]{1,40})";
   var cls = (name) => `:is([class*="-${name} "], [class$="-${name}"])`;
+  var DM_LIST = `:is(${["DivConversationListContainer", "DivConversationList", "DivConversationListWrapper", "DivChatListContainer"].map(cls).join(", ")})`;
+  var DM_CHAT = `:is(${["DivChatBox", "DivChatContainer", "DivChatBoxContainer", "DivChatMainContainer"].map(cls).join(", ")})`;
+  var DM_ROW = `:is(${["DivMessageContainer", "DivMessageLayoutContainer", "DivMessagesContainer"].map(cls).join(", ")}, div:has(> ${DM_LIST}))`;
   var tiktok = {
     id: "tiktok",
     homePath: "/",
-    leaveTo: "startpage",
+    // Gesperrte Feeds werden nicht verlassen, sondern auf tiktok.com ausgeblendet (css.feedHidden).
+    leaveTo: "hide",
     rules: [
       { kind: "never_touch", re: /^\/(?:login|signup|passport|auth|logout|account\/(?:security|password))(?:\/|$)/ },
       // Feeds
@@ -46,7 +50,7 @@
       navEntries: {
         tt_foryou: `[data-e2e="nav-foryou"], div:has(> [data-e2e="nav-foryou"]), a[href="/foryou"] { HIDE }`,
         tt_following: `[data-e2e="nav-following"], div:has(> [data-e2e="nav-following"]), a[href="/following"] { HIDE }`,
-        // „Home“ (home-icon) bleibt sichtbar: führt auf die erweiterungseigene Startseite.
+        // „Home“ (home-icon) bleibt sichtbar: führt auf tiktok.com, dort ist der Feed ausgeblendet.
         tt_explore: `[data-e2e="nav-explore"], a[href="/explore"],
 [data-e2e="nav-short-drama"], a[href="/shortdrama"],
 div:has(> [data-e2e="nav-explore"]), div:has(> [data-e2e="nav-short-drama"]),
@@ -104,6 +108,15 @@ video, [data-e2e="feed-video"] { touch-action: manipulation; }
 input, textarea, [contenteditable="true"] { font-size: max(16px, 1em) !important; }
 `,
       route: {},
+      // Gesperrter Feed (Für dich, Folge ich, Explore, LIVE …): Inhalt weg, Navigation bleibt.
+      // Desktop (Recon 05.12.2026): main#main-content-homepage_hot > #column-list-container >
+      // article[data-e2e=recommend-list-item-container], daneben aside (Pfeile hoch/runter).
+      feedHidden: `
+[id^="main-content-"], #column-list-container, [data-e2e="recommend-list-item-container"],
+[data-e2e="feed-video-list"], [data-e2e="feed-video"], ${cls("AsideOneColumnSidebar")},
+${cls("DivFeedNavigationContainer")}, [data-e2e="feed-navigation-next"],
+[data-e2e="feed-navigation-prev"], video { HIDE }
+`,
       // Desktop-Website auf dem iPhone (Recon 05.12.2026, Desktop-DOM bei 393 pt Breite):
       // Seitenleiste → untere Tab-Leiste, Inhalte volle Breite, Video im Hochformat,
       // Kommentare darunter, Profil-Raster dreispaltig.
@@ -139,8 +152,54 @@ div:has(> a[data-e2e="nav-upload"]) { HIDE }
 [id^="main-content-"]:not(#main-content-video_detail) {
   padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
 }
-#top-right-action-bar > ${cls("DivActionBarContainer")},
+#top-right-action-bar > div:has(#top-right-get-coins-button),
 #top-right-action-bar ${cls("DivVerticalDivider")} { HIDE }
+
+/* ---- Schubladen der Seitenleiste (Suche, „Mehr“) als Vollbild über der Tab-Leiste ----
+   DivSideNavContainer > [DivDrawerMask, DivDrawerContainer]. Die Schublade existiert nur,
+   solange sie offen ist (Recon 05.12.2026). */
+${cls("DivSideNavContainer")} ${cls("DivDrawerContainer")} {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+  bottom: calc(54px + env(safe-area-inset-bottom)) !important;
+  width: 100% !important; max-width: none !important; height: auto !important;
+  padding-top: env(safe-area-inset-top) !important; border-radius: 0 !important;
+  overflow-x: hidden !important; overflow-y: auto !important; z-index: 1001 !important;
+}
+${cls("DivSideNavContainer")} ${cls("DivDrawerMask")} {
+  position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+}
+${cls("DivDrawerContainer")} ${cls("DivSearchContainer")},
+${cls("DivDrawerContainer")} ${cls("DivSearchFormContainer")},
+${cls("DivDrawerContainer")} form[data-e2e="search-box"] {
+  width: auto !important; max-width: none !important; box-sizing: border-box !important;
+}
+${cls("DivDrawerContainer")} ${cls("DivSearchFormContainer")} { margin: 0 12px !important; }
+${cls("DivDrawerCloseButtonContainer")} { top: calc(12px + env(safe-area-inset-top)) !important; right: 12px !important; }
+
+/* ---- Nachrichten (/messages) ----
+   Ohne Login nicht einsehbar → Komponentennamen geschätzt (mehrere Kandidaten, siehe
+   docs/recon-tiktok.md). Liste als schmale Avatar-Spalte links, Chat daneben – so ist
+   immer beides erreichbar, ohne Zurück-Knopf. */
+:is([id^="main-content-message"], ${DM_ROW}) {
+  display: flex !important; flex-direction: row !important;
+  width: 100% !important; max-width: none !important; min-width: 0 !important;
+  height: calc(100svh - 54px - env(safe-area-inset-bottom)) !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important; gap: 0 !important;
+}
+${DM_LIST} {
+  flex: 0 0 68px !important; width: 68px !important; min-width: 68px !important; max-width: 68px !important;
+  height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important;
+  padding: 0 !important; margin: 0 !important; border-right: 1px solid rgba(128, 128, 128, 0.25) !important;
+}
+${DM_LIST} [data-e2e="chat-list-item"] {
+  padding-left: 10px !important; padding-right: 0 !important; width: 68px !important; overflow: hidden !important;
+}
+${DM_CHAT} {
+  flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; max-width: none !important;
+  height: 100% !important; margin: 0 !important;
+}
+${DM_CHAT} :is(textarea, [contenteditable="true"]) { min-width: 0 !important; }
+html:has(${DM_LIST}) #fixed-top-container { HIDE }
 #fixed-top-container { top: 6px !important; right: 6px !important; left: auto !important; width: auto !important; }
 
 /* ---- Video-Seite: Video füllt den Bildschirm, Kommentare darunter ---- */
@@ -352,6 +411,7 @@ ${css2.trim()}`);
       const n = Math.max(1, Math.floor(sw.searchGridLimit));
       add("gridLimit", c.gridLimit.replaceAll("ROWS", String(Math.ceil(n / 3) + 1)).replaceAll("LIMIT1", String(n + 1)));
     }
+    if (st.feedHidden) add("feedHidden", c.feedHidden);
     if (st.playerLock) add("playerLock", c.playerLock);
     if (st.routeKind === "home") {
       if (sw.hideHomeFeedVideos) add("homeVideos", c.homeVideos);
@@ -368,9 +428,6 @@ ${LEAVING_CSS.trim()}`;
   }
 
   // src/core/device.ts
-  function isMobileUserAgent(ua) {
-    return /\b(iPhone|iPod|Android|Mobile)\b/.test(ua);
-  }
   function isDesktopSiteOnPhone(ua, maxTouchPoints, screenW, screenH) {
     return /\bMacintosh\b/.test(ua) && maxTouchPoints > 1 && Math.min(screenW, screenH) < 600;
   }
@@ -447,9 +504,7 @@ ${LEAVING_CSS.trim()}`;
   // src/core/messages.ts
   var STORAGE_KEYS = {
     settings: "settings",
-    state: "state",
-    /** Zuletzt gesehene TikTok-Ansicht: true = mobile Website, false = Desktop-Website. */
-    tiktokMobile: "tt:mobile"
+    state: "state"
   };
 
   // src/core/nav-watcher.ts
@@ -629,7 +684,6 @@ ${LEAVING_CSS.trim()}`;
       singleVideoLock: true,
       allowProfileSwipe: true,
       searchGridLimit: 24,
-      username: "",
       hideAppPrompts: true,
       uiPolish: true,
       phoneLayout: true
@@ -726,6 +780,7 @@ ${LEAVING_CSS.trim()}`;
     let currentUrl = location.href;
     let currentRoute = classify(config, currentUrl);
     let leaving = false;
+    let feedHidden = false;
     let playerLock = false;
     let lastCss = null;
     let lastActionAt = 0;
@@ -756,6 +811,7 @@ ${LEAVING_CSS.trim()}`;
       const css = buildCss(config, s, {
         routeKind: currentRoute.kind,
         leaving,
+        feedHidden,
         playerLock: playerLock && s.singleVideoLock && !paused(),
         activeFeatures,
         desktopOnPhone,
@@ -773,16 +829,22 @@ ${LEAVING_CSS.trim()}`;
       return Promise.resolve();
     }
     async function leave(reason) {
+      const onFeed = currentRoute.kind === "feed_blocked" || currentRoute.kind === "friends_feed";
+      if (config.leaveTo === "hide" && onFeed) {
+        debug("hide feed", reason, currentUrl);
+        feedHidden = true;
+        leaving = false;
+        playerLock = false;
+        ctx = { ...ctx, lastRoute: currentRoute, origin: null, allowedId: null, allowedUrl: null, allowedAuthor: null, originUrl: null };
+        pushCss();
+        void saveCtx();
+        return;
+      }
       leaving = true;
       pushCss();
       await saveCtx(true);
       debug("leave", reason, currentUrl);
-      if (config.leaveTo === "startpage") {
-        const ok = await send({ type: "leaveToStart" });
-        if (!ok) location.replace(new URL("/search", location.origin).href);
-      } else {
-        location.replace(new URL(config.homePath, location.origin).href);
-      }
+      location.replace(new URL(config.homePath, location.origin).href);
     }
     async function revert(to, reason) {
       const now = Date.now();
@@ -808,6 +870,7 @@ ${LEAVING_CSS.trim()}`;
       const s = sw();
       if (!s.enabled) {
         leaving = false;
+        feedHidden = false;
         playerLock = false;
         pushCss();
         return;
@@ -849,6 +912,7 @@ ${LEAVING_CSS.trim()}`;
       switch (decision.action) {
         case "allow": {
           leaving = false;
+          feedHidden = false;
           const wasSameMedia = decision.reason === "same-media";
           if (isMedia(currentRoute) && !wasSameMedia) historyLenAtAllowed = history.length;
           playerLock = isMedia(currentRoute) && decision.reason !== "lock-off" && ctx.origin !== "friends" && !(ctx.origin === "profile" && s.allowProfileSwipe);
@@ -919,6 +983,7 @@ ${LEAVING_CSS.trim()}`;
     window.addEventListener("pageshow", (e) => {
       if (!e.persisted || !ready) return;
       leaving = false;
+      feedHidden = false;
       lastCss = null;
       currentUrl = location.href;
       currentRoute = classify(config, currentUrl);
@@ -953,12 +1018,4 @@ ${LEAVING_CSS.trim()}`;
 
   // src/content/tiktok.ts
   runPlatform(tiktok);
-  if (window.top === window) {
-    const mobile = isMobileUserAgent(navigator.userAgent);
-    void browser.storage.local.get(STORAGE_KEYS.tiktokMobile).then((r) => {
-      if (r[STORAGE_KEYS.tiktokMobile] !== mobile) {
-        return browser.storage.local.set({ [STORAGE_KEYS.tiktokMobile]: mobile });
-      }
-    }).catch(() => void 0);
-  }
 })();

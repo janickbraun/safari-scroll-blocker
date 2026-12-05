@@ -47,7 +47,7 @@ Ergebnisse der Erkundung echter Seiten. Jede Zeile hat ein Prüfdatum; bei Websi
 
 | Element | Selektor | Ziel / Wirkung |
 |---|---|---|
-| Untere Leiste: Home | `a[data-e2e="home-icon"]` | `/` → Erweiterungs-Startseite (bleibt sichtbar, dient als „Start“) |
+| Untere Leiste: Home | `a[data-e2e="home-icon"]` | `/` → tiktok.com mit ausgeblendetem Feed |
 | Entdecken | `a[data-e2e="discover-icon"]` | `/discover` → ausgeblendet (`tt_explore`) |
 | „+“ | `div[data-e2e="open-titok-icon"]` | öffnet die App → ausgeblendet (`appPrompts`) |
 | Posteingang | `a[data-e2e="dm-icon"]` | `/inbox` |
@@ -58,7 +58,7 @@ Ergebnisse der Erkundung echter Seiten. Jede Zeile hat ein Prüfdatum; bei Websi
 - `/explore` leitet mobil auf `/foryou?lang=de-DE` um (beides gesperrt).
 - `/search?q=…` zeigt mobil ohne Login nur „Vielleicht gefällt dir“ / „Letzte Suchen“, keine Treffer. Das Absenden öffnet einen App-Link. **Mit Login auf dem iPhone prüfen.**
 - `/tag/…` mobil: Kopf `challenge-header`, Raster wurde wegen CAPTCHA nicht erreicht.
-- Im Simulator bestätigt: `/` → Startseite, Tipp auf „Home“ (SPA-Navigation) → Startseite, „Entdecken“ und „+“ unsichtbar.
+- Im Simulator bestätigt (damals mit Erweiterungs-Startseite, inzwischen ersetzt durch Ausblenden): „Entdecken“ und „+“ unsichtbar.
 
 ### App-Öffnen-Dialog auf Profilen (mobil, nicht eingeloggt)
 
@@ -71,7 +71,7 @@ Ergebnisse der Erkundung echter Seiten. Jede Zeile hat ein Prüfdatum; bei Websi
 
 - Das SSR-HTML enthält `webapp.linker-strategy` mit Wrappern (`wrapper_video`, `wrapper_user`, `wrapper_search`, `wrapper_challenge`, …). Sie öffnen `snssdk1233://…` mit Fallback `https://www.tiktok.com/download-link/…` (App Store). Das ist serverseitig gewollt und per CSS nicht zu reparieren.
 - Video-Kacheln (Profil, Suche, Hashtag) haben **kein `href`**. Ein „direkt öffnen“-Umweg ist deshalb nicht möglich (getestet und wieder entfernt).
-- `/search?q=` zeigt mobil nur Vorschläge. `/search/user?q=` funktioniert, Nutzertreffer sind normale Links. Die Erweiterungs-Startseite sucht mobil deshalb nach Personen.
+- `/search?q=` zeigt mobil nur Vorschläge. `/search/user?q=` funktioniert, Nutzertreffer sind normale Links. (Die frühere Erweiterungs-Startseite nutzte das für eine Personensuche; sie ist entfernt.)
 - Weitere App-Dialoge: `#app-launch-skeleton` > `DivContainer` > [`DivMask` (Inline-Hintergrund), `.app-launch-dialog-polyfill`], Bottom-Sheets `div > [.tt-sheet__mask, .tt-sheet__container]`, auf Video-Seiten `.tux-base-dialog` mit `[data-e2e="launch-popup-open"]` bzw. `[data-e2e="returning-popup-open"]`.
 
 ## 05.12.2026 – Desktop-Website auf dem iPhone (Safari „Desktop-Website anfordern“)
@@ -85,6 +85,11 @@ Ergebnisse der Erkundung echter Seiten. Jede Zeile hat ein Prüfdatum; bei Websi
 - **Profil:** `#main-content-others_homepage > DivShareLayoutContentV2` > `CreatorPageHeader` (Avatar 172 px, `CreatorPageHeaderShareContainer`), `DivShareLayoutMain` (`DivFeedTabWrapper`, `#user-post-item-list` mit `[data-e2e=user-post-item]`). → 3-spaltiges Raster. Im Simulator bestätigt.
 - **Suche:** `main#grid-main > #main-content-general_search.DivSearchBodyContainer`. Ohne Login „Es ist etwas schiefgelaufen“ – mit Login auf dem iPhone prüfen.
 - Ohne Login blendet die Video-Seite beim Wischen/Antippen eine Login-Wand ein (normales TikTok-Verhalten, nicht bearbeitet).
+- **Startseite `/`:** `main#main-content-homepage_hot.DivMainContainer > #column-list-container.DivColumnListContainer > article#one-column-item-N[data-e2e=recommend-list-item-container]`, daneben `aside.AsideOneColumnSidebar > DivFeedNavigationContainer` (Pfeile). → `feedHidden`.
+- **Such-Schublade:** `button[data-e2e=nav-search]` öffnet `DivSideNavContainer > [DivDrawerMask (Vollbild), DivDrawerContainer (fixed, left 72px, 320 px breit)]` > `DivSearchContainer > DivSearchFormContainer > form[data-e2e=search-box] > input[data-e2e=search-user-input]`, dazu `DivDrawerCloseButtonContainer`. „Mehr“ nutzt dieselbe Schublade. Geschlossen ist die Schublade nicht im DOM. → Handy-Layout: Vollbild über der Tab-Leiste.
+- Zweites, verstecktes Suchfeld im alten Kopf `#app-header` (0×0), ignorieren.
+- `#top-right-action-bar` (ohne Login): Münzen (`#top-right-get-coins-button`), ein weiterer Knopf, Anmelden. → Nur Münzen ausgeblendet.
+- **Nachrichten** (`/messages`): ohne Login nicht einsehbar. Handy-Layout rät Komponentennamen (`DivConversationListContainer`, `DivChatBox` u. a., siehe `DM_LIST`/`DM_CHAT` in der Config) und `[data-e2e="chat-list-item"]`. **Mit Web Inspector auf dem iPhone prüfen und Namen nachtragen.**
 
 ## Offen (auf dem iPhone mit Web Inspector prüfen)
 

@@ -27,7 +27,6 @@ export interface TiktokSettings {
   singleVideoLock: boolean;
   allowProfileSwipe: boolean;
   searchGridLimit: number;
-  username: string;
   hideAppPrompts: boolean;
   uiPolish: boolean;
   /** Desktop-Website auf dem iPhone handytauglich anordnen. */
@@ -76,7 +75,6 @@ export const DEFAULT_SETTINGS: Settings = {
     singleVideoLock: true,
     allowProfileSwipe: true,
     searchGridLimit: 24,
-    username: '',
     hideAppPrompts: true,
     uiPolish: true,
     phoneLayout: true,

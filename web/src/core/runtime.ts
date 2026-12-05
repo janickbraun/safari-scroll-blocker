@@ -46,6 +46,7 @@ export function runPlatform(config: PlatformConfig): void {
   let currentUrl = location.href;
   let currentRoute: Route = classify(config, currentUrl);
   let leaving = false;
+  let feedHidden = false;
   let playerLock = false;
   let lastCss: string | null = null;
   let lastActionAt = 0;
@@ -82,6 +83,7 @@ export function runPlatform(config: PlatformConfig): void {
     const css = buildCss(config, s, {
       routeKind: currentRoute.kind,
       leaving,
+      feedHidden,
       playerLock: playerLock && s.singleVideoLock && !paused(),
       activeFeatures,
       desktopOnPhone,
@@ -103,16 +105,24 @@ export function runPlatform(config: PlatformConfig): void {
 
   // ---------- Aktionen ----------
   async function leave(reason: string): Promise<void> {
+    const onFeed = currentRoute.kind === 'feed_blocked' || currentRoute.kind === 'friends_feed';
+    if (config.leaveTo === 'hide' && onFeed) {
+      // TikTok: auf der Seite bleiben, Feed per Stylesheet ausblenden. Navigation,
+      // Suche und Nachrichten bleiben bedienbar.
+      debug('hide feed', reason, currentUrl);
+      feedHidden = true;
+      leaving = false;
+      playerLock = false;
+      ctx = { ...ctx, lastRoute: currentRoute, origin: null, allowedId: null, allowedUrl: null, allowedAuthor: null, originUrl: null };
+      pushCss();
+      void saveCtx();
+      return;
+    }
     leaving = true;
     pushCss();
     await saveCtx(true);
     debug('leave', reason, currentUrl);
-    if (config.leaveTo === 'startpage') {
-      const ok = await send<boolean>({ type: 'leaveToStart' });
-      if (!ok) location.replace(new URL('/search', location.origin).href);
-    } else {
-      location.replace(new URL(config.homePath, location.origin).href);
-    }
+    location.replace(new URL(config.homePath, location.origin).href);
   }
 
   async function revert(to: string | null, reason: string): Promise<void> {
@@ -122,7 +132,7 @@ export function runPlatform(config: PlatformConfig): void {
     debug('revert', reason, { to, historyLen: history.length, historyLenAtAllowed });
 
     if (revertTimes.length > REVERT_BURST) {
-      // Schleifenschutz: zurück zur Herkunft (Chat, Suche …) bzw. Startseite.
+      // Schleifenschutz: zurück zur Herkunft (Chat, Suche …) bzw. Startseite der Plattform.
       const fallback = ctx.originUrl ?? new URL(config.homePath, location.origin).href;
       await saveCtx(true);
       location.replace(fallback);
@@ -145,6 +155,7 @@ export function runPlatform(config: PlatformConfig): void {
     const s = sw();
     if (!s.enabled) {
       leaving = false;
+      feedHidden = false;
       playerLock = false;
       pushCss();
       return;
@@ -184,6 +195,7 @@ export function runPlatform(config: PlatformConfig): void {
     switch (decision.action) {
       case 'allow': {
         leaving = false;
+        feedHidden = false;
         const wasSameMedia = decision.reason === 'same-media';
         if (isMedia(currentRoute) && !wasSameMedia) historyLenAtAllowed = history.length;
         // Scroll-Sperre nur, wenn Wischen hier nicht ausdrücklich erlaubt ist.
@@ -267,10 +279,11 @@ export function runPlatform(config: PlatformConfig): void {
   const intents = trackIntents(config);
   const watcher = watchNavigation(onUrlChange);
 
-  // Zurück aus dem bfcache (z. B. von der TikTok-Startseite der Erweiterung).
+  // Zurück aus dem bfcache.
   window.addEventListener('pageshow', (e) => {
     if (!(e as PageTransitionEvent).persisted || !ready) return;
     leaving = false;
+    feedHidden = false;
     lastCss = null; // CSS ggf. neu anfordern
     currentUrl = location.href;
     currentRoute = classify(config, currentUrl);

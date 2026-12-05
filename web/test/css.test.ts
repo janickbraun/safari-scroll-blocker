@@ -48,3 +48,10 @@ test('CSS: Handy-Layout nur bei Desktop-Website auf dem iPhone', () => {
   // Instagram hat kein Handy-Layout.
   assert.ok(!buildCss(instagram, switchesFor(DEFAULT_SETTINGS, 'instagram'), { ...base, routeKind: 'profile', desktopOnPhone: true }).includes(marker));
 });
+
+test('CSS: TikTok-Feed wird nur bei gesperrtem Feed ausgeblendet', () => {
+  const sw = switchesFor(DEFAULT_SETTINGS, 'tiktok');
+  const marker = '#column-list-container, [data-e2e="recommend-list-item-container"]';
+  assert.ok(!buildCss(tiktok, sw, { ...base, routeKind: 'profile' }).includes(marker));
+  assert.ok(buildCss(tiktok, sw, { ...base, routeKind: 'feed_blocked', feedHidden: true }).includes(marker));
+});

@@ -64,8 +64,6 @@
         return session.set({ [ctxKey(tabId)]: raw.ctx }).then(() => true);
       case "css":
         return applyCss(tabId, frameId, raw.css).then(() => true, (e) => ({ error: String(e) }));
-      case "leaveToStart":
-        return browser.tabs.update(tabId, { url: browser.runtime.getURL("start.html") }).then(() => true);
       default:
         return void 0;
     }

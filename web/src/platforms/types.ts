@@ -80,6 +80,11 @@ export interface PlatformCss {
    * Handy-App anordnen. Nur aktiv, wenn core/device.ts das erkennt.
    */
   phoneLayout?: string;
+  /**
+   * Gesperrter Feed bei leaveTo 'hide': Feed-Inhalt ausblenden, Navigation
+   * (Suche, Nachrichten, Profil) bleibt bedienbar.
+   */
+  feedHidden?: string;
   /** Navigationseinträge zu gesperrten Feeds (pro Feature). */
   navEntries: Partial<Record<FeedFeature, string>>;
   /** Abhängig von der aktuellen Route (z. B. Explore-Raster ausblenden). */
@@ -109,8 +114,12 @@ export interface PlatformConfig {
    * Klick-Schutz ohnehin.
    */
   appTriggers?: string;
-  /** 'home' = location.replace(homePath); 'startpage' = Erweiterungsseite start.html. */
-  leaveTo: 'home' | 'startpage';
+  /**
+   * Was mit gesperrten Feeds passiert:
+   * 'home' = location.replace(homePath) (Instagram);
+   * 'hide' = auf der Seite bleiben und den Feed per CSS (css.feedHidden) ausblenden (TikTok).
+   */
+  leaveTo: 'home' | 'hide';
   /** Erste passende Regel gewinnt. */
   rules: RouteRule[];
   css: PlatformCss;

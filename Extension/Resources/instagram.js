@@ -273,6 +273,7 @@ ${css2.trim()}`);
       const n = Math.max(1, Math.floor(sw.searchGridLimit));
       add("gridLimit", c.gridLimit.replaceAll("ROWS", String(Math.ceil(n / 3) + 1)).replaceAll("LIMIT1", String(n + 1)));
     }
+    if (st.feedHidden) add("feedHidden", c.feedHidden);
     if (st.playerLock) add("playerLock", c.playerLock);
     if (st.routeKind === "home") {
       if (sw.hideHomeFeedVideos) add("homeVideos", c.homeVideos);
@@ -365,9 +366,7 @@ ${LEAVING_CSS.trim()}`;
   // src/core/messages.ts
   var STORAGE_KEYS = {
     settings: "settings",
-    state: "state",
-    /** Zuletzt gesehene TikTok-Ansicht: true = mobile Website, false = Desktop-Website. */
-    tiktokMobile: "tt:mobile"
+    state: "state"
   };
 
   // src/core/nav-watcher.ts
@@ -547,7 +546,6 @@ ${LEAVING_CSS.trim()}`;
       singleVideoLock: true,
       allowProfileSwipe: true,
       searchGridLimit: 24,
-      username: "",
       hideAppPrompts: true,
       uiPolish: true,
       phoneLayout: true
@@ -644,6 +642,7 @@ ${LEAVING_CSS.trim()}`;
     let currentUrl = location.href;
     let currentRoute = classify(config, currentUrl);
     let leaving = false;
+    let feedHidden = false;
     let playerLock = false;
     let lastCss = null;
     let lastActionAt = 0;
@@ -674,6 +673,7 @@ ${LEAVING_CSS.trim()}`;
       const css = buildCss(config, s, {
         routeKind: currentRoute.kind,
         leaving,
+        feedHidden,
         playerLock: playerLock && s.singleVideoLock && !paused(),
         activeFeatures,
         desktopOnPhone,
@@ -691,16 +691,22 @@ ${LEAVING_CSS.trim()}`;
       return Promise.resolve();
     }
     async function leave(reason) {
+      const onFeed = currentRoute.kind === "feed_blocked" || currentRoute.kind === "friends_feed";
+      if (config.leaveTo === "hide" && onFeed) {
+        debug("hide feed", reason, currentUrl);
+        feedHidden = true;
+        leaving = false;
+        playerLock = false;
+        ctx = { ...ctx, lastRoute: currentRoute, origin: null, allowedId: null, allowedUrl: null, allowedAuthor: null, originUrl: null };
+        pushCss();
+        void saveCtx();
+        return;
+      }
       leaving = true;
       pushCss();
       await saveCtx(true);
       debug("leave", reason, currentUrl);
-      if (config.leaveTo === "startpage") {
-        const ok = await send({ type: "leaveToStart" });
-        if (!ok) location.replace(new URL("/search", location.origin).href);
-      } else {
-        location.replace(new URL(config.homePath, location.origin).href);
-      }
+      location.replace(new URL(config.homePath, location.origin).href);
     }
     async function revert(to, reason) {
       const now = Date.now();
@@ -726,6 +732,7 @@ ${LEAVING_CSS.trim()}`;
       const s = sw();
       if (!s.enabled) {
         leaving = false;
+        feedHidden = false;
         playerLock = false;
         pushCss();
         return;
@@ -767,6 +774,7 @@ ${LEAVING_CSS.trim()}`;
       switch (decision.action) {
         case "allow": {
           leaving = false;
+          feedHidden = false;
           const wasSameMedia = decision.reason === "same-media";
           if (isMedia(currentRoute) && !wasSameMedia) historyLenAtAllowed = history.length;
           playerLock = isMedia(currentRoute) && decision.reason !== "lock-off" && ctx.origin !== "friends" && !(ctx.origin === "profile" && s.allowProfileSwipe);
@@ -837,6 +845,7 @@ ${LEAVING_CSS.trim()}`;
     window.addEventListener("pageshow", (e) => {
       if (!e.persisted || !ready) return;
       leaving = false;
+      feedHidden = false;
       lastCss = null;
       currentUrl = location.href;
       currentRoute = classify(config, currentUrl);

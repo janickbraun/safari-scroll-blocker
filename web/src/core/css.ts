@@ -10,6 +10,8 @@ export interface CssState {
   routeKind: RouteKind;
   /** Gerade dabei, eine gesperrte Route zu verlassen → Inhalt verbergen. */
   leaving: boolean;
+  /** Gesperrter Feed, auf dem wir bleiben (leaveTo 'hide') → Feed ausblenden. */
+  feedHidden?: boolean;
   /** Einzelansicht aktiv (Scroll-Sperre im Player). */
   playerLock: boolean;
   /** Feed-Features, deren Sperre gerade aktiv ist (inkl. Pause-Berücksichtigung). */
@@ -57,6 +59,7 @@ export function buildCss(config: PlatformConfig, sw: PlatformSwitches, st: CssSt
       .replaceAll('LIMIT1', String(n + 1)));
   }
 
+  if (st.feedHidden) add('feedHidden', c.feedHidden);
   if (st.playerLock) add('playerLock', c.playerLock);
   if (st.routeKind === 'home') {
     if (sw.hideHomeFeedVideos) add('homeVideos', c.homeVideos);

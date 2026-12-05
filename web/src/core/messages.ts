@@ -5,8 +5,7 @@ import type { PlatformId, RouteKind } from '../platforms/types.ts';
 export type ToBackground =
   | { type: 'hello' }
   | { type: 'ctx'; ctx: NavContext }
-  | { type: 'css'; css: string }
-  | { type: 'leaveToStart' };
+  | { type: 'css'; css: string };
 
 export interface HelloReply {
   tabId: number | null;
@@ -25,6 +24,4 @@ export interface PingReply {
 export const STORAGE_KEYS = {
   settings: 'settings',
   state: 'state',
-  /** Zuletzt gesehene TikTok-Ansicht: true = mobile Website, false = Desktop-Website. */
-  tiktokMobile: 'tt:mobile',
 } as const;

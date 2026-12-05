@@ -73,7 +73,8 @@ xcrun simctl install <UDID von „iPhone 16“ aus `xcrun simctl list devices`> 
 | Wischen zum nächsten Video geht wieder | `playerLock` (Scroll-Container), sonst Debug-Log prüfen, ob `revert` kommt |
 | Neue URL-Form (z. B. `/:user/reel/:id`) wird nicht erkannt | `rules` + Test in `web/test/route.*.test.ts` |
 | Suchtreffer nicht begrenzt | `gridLimit` |
-| TikTok-Desktop-Website auf dem iPhone sieht kaputt aus | `phoneLayout` in `tiktok.config.ts` (Komponentennamen per `cls()`, siehe docs/recon-tiktok.md) |
+| TikTok-Desktop-Website auf dem iPhone sieht kaputt aus | `phoneLayout` in `tiktok.config.ts` (Komponentennamen per `cls()`, Nachrichten: `DM_LIST`/`DM_CHAT`, siehe docs/recon-tiktok.md) |
+| TikTok-Feed auf tiktok.com wieder sichtbar | `feedHidden` in `tiktok.config.ts` |
 
 Vorgehen: Mit dem Web Inspector das Element finden. Dabei stabile Merkmale bevorzugen (`href`, `role`, `aria-*`, `data-e2e`), **keine** generierten Klassennamen. Einzige Ausnahme ist `phoneLayout`: Dort wird nur der lesbare Komponentenname am Ende einer Emotion-Klasse verwendet, nie der Hash. Dann die Config anpassen, `npm run check` ausführen, in Xcode neu installieren und das Ergebnis mit Datum in `docs/recon-*.md` eintragen.
 

@@ -12,7 +12,7 @@ Stand: 05.12.2026 · Xcode 26.3 · Bundle-ID `com.janickbraun.scrollblocker` · 
 
 Wir versuchen nicht, jeden Feed einzeln zu erkennen und auszuschließen. Die Erweiterung setzt drei Regeln durch, die nicht von der Herkunft abhängen:
 
-1. **Feed-Routen sind gesperrt.** Instagram `/reels/` und das Explore-Raster, TikTok „Für dich“, „Folge ich“, Explore und LIVE. Auf Instagram werden diese Einträge in der Navigation ausgeblendet. Ruft man eine gesperrte Route direkt auf, verlässt die Erweiterung sie: Instagram leitet auf die Startseite um, TikTok auf eine eigene Startseite der Erweiterung (siehe 3.2).
+1. **Feed-Routen sind gesperrt.** Instagram `/reels/` und das Explore-Raster, TikTok „Für dich“, „Folge ich“, Explore und LIVE. Auf Instagram werden diese Einträge in der Navigation ausgeblendet. Ruft man eine gesperrte Route direkt auf, verlässt die Erweiterung sie: Instagram leitet auf die Startseite um. Auf TikTok bleibt man auf der Seite, der Feed wird per Stylesheet ausgeblendet (seit 05.12.2026, siehe 3.2).
 2. **Videos werden einzeln angezeigt.** Wenn man ein Video gezielt öffnet (aus einer DM, der Suche, dem Home-Feed oder per Link von außen), merkt sich die Erweiterung seine ID. Ein Wechsel auf eine *andere* Video-ID ohne vorherigen Tap auf einen Link gilt als Wischen und wird über die Browser-History rückgängig gemacht. Mit „Zurück“ landet man wieder dort, wo man herkam: im Chat oder in der Suche. **Ausnahme:** Wer ein Video von einem Profil aus öffnet, darf durch die Videos *dieses* Profils wischen.
 3. **Kosmetik:** App-Banner, Bottom Sheets und Deep-Link-Buttons werden ausgeblendet. Dazu kommt CSS-Feinschliff (Zoom, Tap-Highlight, Overscroll, Safe Area).
 
@@ -70,7 +70,6 @@ safari-scroll-blocker/
     │   ├── _locales/de/messages.json
     │   ├── icons/
     │   ├── popup.html
-    │   └── start.html             # TikTok-Ersatz-Startseite (Erweiterungsseite, nicht im TikTok-DOM)
     ├── src/
     │   ├── platforms/
     │   │   ├── instagram.config.ts    # ★ ALLE IG-URL-Regeln, Selektoren, CSS-Bausteine
@@ -170,7 +169,7 @@ Zusätzlich werden die Video- bzw. Post-ID und, falls aus der URL ablesbar, der 
 
 | Bereich | URL-Muster (Hypothese) | Maßnahme |
 |---|---|---|
-| „Für dich“ | `/`, `/foryou` | Tab wird auf die Erweiterungs-Startseite gelenkt |
+| „Für dich“ | `/`, `/foryou` | Feed per CSS ausblenden (`feedHidden`), Navigation bleibt |
 | „Folge ich“ | `/following` | ebenso |
 | Explore | `/explore` | ebenso |
 | LIVE | `/live`, `/@user/live` | ebenso |
@@ -179,12 +178,7 @@ Zusätzlich werden die Video- bzw. Post-ID und, falls aus der URL ablesbar, der 
 
 **Nicht gesperrt:** **„Freunde“** (`/friends`). Dort ist auch Wischen erlaubt.
 
-**Erweiterungs-Startseite statt TikTok-Feed:** Die Startseite von TikTok *ist* der Für-dich-Feed. Deshalb lenkt das Background-Script den Tab per `tabs.update` auf `start.html` der Erweiterung. Das ist eine eigene Seite und kein Eingriff in TikToks DOM; TikTok sieht nur, dass die Seite verlassen wurde. Auf der Seite gibt es:
-- ein Suchfeld (Absenden öffnet `tiktok.com/search?q=…`),
-- Links zu „Freunde“, zum eigenen Profil (Benutzername optional in den Einstellungen) und zu `/messages`,
-- einen kurzen Hinweis.
-
-Es werden keine Daten von TikTok geladen.
+**Feed ausblenden statt verlassen (seit 05.12.2026, auf Wunsch):** Die Startseite von TikTok *ist* der Für-dich-Feed. Früher lenkte die Erweiterung den Tab auf eine eigene Startseite (`start.html`). Das ist entfallen: Man bleibt auf tiktok.com, `leaveTo: 'hide'` spielt das Stylesheet `feedHidden` ein. Es verbirgt den Feed-Inhalt (`[id^="main-content-"]`, `#column-list-container`, Videos), Navigation, Suche und Nachrichten bleiben bedienbar. Kein Eingriff ins DOM (3.4).
 
 **Erlaubt:** `/@user` (Profil, Wischen durch dessen Videos erlaubt; der Autor steht in der URL), `/@user/video/:id` und `/@user/photo/:id` als Einzelansicht, `/search…` (Trefferliste, auf 24 begrenzt), `/tag/:tag`, `/music/:id` (Raster begrenzt), `/friends`, Kommentare und Like, soweit die mobile Website sie ohne App erlaubt. Kurzlinks (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/…`) leitet TikTok serverseitig auf `/@user/video/:id` um. Von uns ist dafür keine Logik nötig.
 
@@ -220,7 +214,7 @@ Drei Signale werden kombiniert. Keines muss allein perfekt sein, und alle drei s
 | `friends_feed` (TikTok) → Wischen | Route | erlauben |
 | `video(A)` → `video(B)` **ohne** Tap, sonst | ID-Wechsel, kein Intent | **revert**: `history.back()`, wenn der vorige Eintrag A ist, sonst `location.replace(A)`. Fehlt A, geht es zur Herkunftsroute zurück. Gedrosselt auf höchstens einen Eingriff pro Sekunde. |
 | `video(A)` → `video(B)` **mit** Tap (z. B. verlinktes Video in der Beschreibung) | Intent passt | erlauben, B wird die neue Einzelansicht |
-| beliebig → `feed_blocked` | Route | `leaving.css` einspielen, dann IG `location.replace("/")` bzw. TT `tabs.update` auf `start.html` |
+| beliebig → `feed_blocked` | Route | IG: `leaving.css` einspielen, dann `location.replace("/")`. TT: `feedHidden` einspielen, auf der Seite bleiben |
 | Overlay-Player ohne URL-Wechsel (z. B. Reel als Modal im Chat) | DOM wird nur gelesen: Dialog mit `<video>` | nur die Scroll-Sperre per CSS (strukturell, siehe D). Ist sie nicht adressierbar, bleibt der Fall offen und wird in M0 entschieden. |
 
 **D) Scroll-Sperre im Player per CSS**: Signal A versagt, wenn die Plattform beim Wischen die URL gar nicht ändert. Dann soll eine **reine CSS-Regel** den Scroll-Container des Players sperren (`overflow-y: hidden !important`) und Geschwister-Items verbergen. Den Selektor ermitteln wir in M0 aus der Struktur, also aus `:has(video)`, ARIA-Rollen und Scroll-Snap-Eigenschaften, ohne Klassennamen. Die Regel wird je nach Kontext per `insertCSS`/`removeCSS` zu- oder abgeschaltet (auf Profilen aus). Markiert wird bewusst nichts mit eigenen Attributen (3.4). Lässt sich der Container nur über Klassennamen treffen, verlassen wir uns allein auf `revert`. Dann ist kurz das nächste Video zu sehen, bevor es zurückspringt.
@@ -318,7 +312,6 @@ interface Settings {
     singleVideoLock: boolean;      // true
     allowProfileSwipe: boolean;    // true
     searchGridLimit: number;       // 24
-    username: string;              // "" – nur für den Profil-Link auf start.html
     hideAppPrompts: boolean;       // true
     uiPolish: boolean;             // true
   };
@@ -387,7 +380,7 @@ Einstellungen in der App würden App Group und Native Messaging erfordern. Das g
 | 14 | IG | Stories ansehen, antworten, Story aus DM | Unverändert, automatisches Weiterspringen geht |
 | 15 | IG | DMs schreiben, Medien senden, Benachrichtigungen | Unverändert |
 | 16 | IG | Ausloggen, einloggen, 2FA, Checkpoint | Erweiterung inaktiv (`never_touch`) |
-| 17 | TT | `tiktok.com` öffnen | Erweiterungs-Startseite statt Für-dich |
+| 17 | TT | `tiktok.com` öffnen | tiktok.com ohne Feed, Navigation bedienbar |
 | 18 | TT | „Folge ich“, Explore, LIVE | Gesperrt |
 | 19 | TT | „Freunde“ | Erreichbar, Wischen möglich |
 | 20 | TT | `vm.tiktok.com/…`-Link aus iMessage | Einzelvideo, kein Weiterwischen, keine „Mehr Videos“-Leiste |
@@ -434,7 +427,7 @@ Einstellungen in der App würden App Group und Native Messaging erfordern. Das g
 | 3 | IG-Vorschläge im Home-Feed | standardmäßig ausgeblendet |
 | 4 | Profile | Wischen durch die Videos des Profils immer erlaubt |
 | 5 | Home-Feed-Videos | komplett ausblenden, ohne Platzhalter (folgt aus 3.4) |
-| 6 | TikTok | LIVE gesperrt, „Freunde“ erlaubt. Startseite wird die Erweiterungsseite `start.html` |
+| 6 | TikTok | LIVE gesperrt, „Freunde“ erlaubt. Feed auf tiktok.com ausgeblendet (früher Erweiterungsseite `start.html`) |
 | 7 | Pause | 30 s Wartezeit mit Verdopplung pro Tag, kein Tageslimit |
 | 8 | Stories | voll erlaubt |
 | 9 | Build | TypeScript und esbuild, Build-Output eingecheckt |
@@ -470,7 +463,7 @@ Einstellungen in der App würden App Group und Native Messaging erfordern. Das g
 - **Abnahme:** Testfälle 4–15, 29 und 30 grün.
 
 **M3: TikTok**
-- `tiktok.config.ts`, `start.html`, Sperren (Für dich, Folge ich, Explore, LIVE), „Freunde“ erlaubt, Einzelansicht, Profil-Wischen, Kurzlinks, „Mehr Videos“-Leiste ausblenden, DM-Ergebnis dokumentiert.
+- `tiktok.config.ts`, Sperren (Für dich, Folge ich, Explore, LIVE), „Freunde“ erlaubt, Einzelansicht, Profil-Wischen, Kurzlinks, „Mehr Videos“-Leiste ausblenden, DM-Ergebnis dokumentiert.
 - **Abnahme:** Testfälle 17–25 und 30 grün bzw. dokumentiert.
 
 **M4: Mobile-Website verbessern**

@@ -24,10 +24,19 @@ const USER = '@([A-Za-z0-9._-]{1,40})';
  */
 const cls = (name: string) => `:is([class*="-${name} "], [class$="-${name}"])`;
 
+/**
+ * Nachrichtenseite der Desktop-Website: ohne Login nicht einsehbar, daher mehrere
+ * Kandidaten für die Komponentennamen. Passt keiner, bleibt das Desktop-Layout.
+ */
+const DM_LIST = `:is(${['DivConversationListContainer', 'DivConversationList', 'DivConversationListWrapper', 'DivChatListContainer'].map(cls).join(', ')})`;
+const DM_CHAT = `:is(${['DivChatBox', 'DivChatContainer', 'DivChatBoxContainer', 'DivChatMainContainer'].map(cls).join(', ')})`;
+const DM_ROW = `:is(${['DivMessageContainer', 'DivMessageLayoutContainer', 'DivMessagesContainer'].map(cls).join(', ')}, div:has(> ${DM_LIST}))`;
+
 export const tiktok: PlatformConfig = {
   id: 'tiktok',
   homePath: '/',
-  leaveTo: 'startpage',
+  // Gesperrte Feeds werden nicht verlassen, sondern auf tiktok.com ausgeblendet (css.feedHidden).
+  leaveTo: 'hide',
 
   rules: [
     { kind: 'never_touch', re: /^\/(?:login|signup|passport|auth|logout|account\/(?:security|password))(?:\/|$)/ },
@@ -74,7 +83,7 @@ export const tiktok: PlatformConfig = {
     navEntries: {
       tt_foryou: `[data-e2e="nav-foryou"], div:has(> [data-e2e="nav-foryou"]), a[href="/foryou"] { HIDE }`,
       tt_following: `[data-e2e="nav-following"], div:has(> [data-e2e="nav-following"]), a[href="/following"] { HIDE }`,
-      // „Home“ (home-icon) bleibt sichtbar: führt auf die erweiterungseigene Startseite.
+      // „Home“ (home-icon) bleibt sichtbar: führt auf tiktok.com, dort ist der Feed ausgeblendet.
       tt_explore: `[data-e2e="nav-explore"], a[href="/explore"],
 [data-e2e="nav-short-drama"], a[href="/shortdrama"],
 div:has(> [data-e2e="nav-explore"]), div:has(> [data-e2e="nav-short-drama"]),
@@ -136,6 +145,16 @@ input, textarea, [contenteditable="true"] { font-size: max(16px, 1em) !important
 
     route: {},
 
+    // Gesperrter Feed (Für dich, Folge ich, Explore, LIVE …): Inhalt weg, Navigation bleibt.
+    // Desktop (Recon 05.12.2026): main#main-content-homepage_hot > #column-list-container >
+    // article[data-e2e=recommend-list-item-container], daneben aside (Pfeile hoch/runter).
+    feedHidden: `
+[id^="main-content-"], #column-list-container, [data-e2e="recommend-list-item-container"],
+[data-e2e="feed-video-list"], [data-e2e="feed-video"], ${cls('AsideOneColumnSidebar')},
+${cls('DivFeedNavigationContainer')}, [data-e2e="feed-navigation-next"],
+[data-e2e="feed-navigation-prev"], video { HIDE }
+`,
+
     // Desktop-Website auf dem iPhone (Recon 05.12.2026, Desktop-DOM bei 393 pt Breite):
     // Seitenleiste → untere Tab-Leiste, Inhalte volle Breite, Video im Hochformat,
     // Kommentare darunter, Profil-Raster dreispaltig.
@@ -171,8 +190,54 @@ div:has(> a[data-e2e="nav-upload"]) { HIDE }
 [id^="main-content-"]:not(#main-content-video_detail) {
   padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
 }
-#top-right-action-bar > ${cls('DivActionBarContainer')},
+#top-right-action-bar > div:has(#top-right-get-coins-button),
 #top-right-action-bar ${cls('DivVerticalDivider')} { HIDE }
+
+/* ---- Schubladen der Seitenleiste (Suche, „Mehr“) als Vollbild über der Tab-Leiste ----
+   DivSideNavContainer > [DivDrawerMask, DivDrawerContainer]. Die Schublade existiert nur,
+   solange sie offen ist (Recon 05.12.2026). */
+${cls('DivSideNavContainer')} ${cls('DivDrawerContainer')} {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+  bottom: calc(54px + env(safe-area-inset-bottom)) !important;
+  width: 100% !important; max-width: none !important; height: auto !important;
+  padding-top: env(safe-area-inset-top) !important; border-radius: 0 !important;
+  overflow-x: hidden !important; overflow-y: auto !important; z-index: 1001 !important;
+}
+${cls('DivSideNavContainer')} ${cls('DivDrawerMask')} {
+  position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+}
+${cls('DivDrawerContainer')} ${cls('DivSearchContainer')},
+${cls('DivDrawerContainer')} ${cls('DivSearchFormContainer')},
+${cls('DivDrawerContainer')} form[data-e2e="search-box"] {
+  width: auto !important; max-width: none !important; box-sizing: border-box !important;
+}
+${cls('DivDrawerContainer')} ${cls('DivSearchFormContainer')} { margin: 0 12px !important; }
+${cls('DivDrawerCloseButtonContainer')} { top: calc(12px + env(safe-area-inset-top)) !important; right: 12px !important; }
+
+/* ---- Nachrichten (/messages) ----
+   Ohne Login nicht einsehbar → Komponentennamen geschätzt (mehrere Kandidaten, siehe
+   docs/recon-tiktok.md). Liste als schmale Avatar-Spalte links, Chat daneben – so ist
+   immer beides erreichbar, ohne Zurück-Knopf. */
+:is([id^="main-content-message"], ${DM_ROW}) {
+  display: flex !important; flex-direction: row !important;
+  width: 100% !important; max-width: none !important; min-width: 0 !important;
+  height: calc(100svh - 54px - env(safe-area-inset-bottom)) !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important; gap: 0 !important;
+}
+${DM_LIST} {
+  flex: 0 0 68px !important; width: 68px !important; min-width: 68px !important; max-width: 68px !important;
+  height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important;
+  padding: 0 !important; margin: 0 !important; border-right: 1px solid rgba(128, 128, 128, 0.25) !important;
+}
+${DM_LIST} [data-e2e="chat-list-item"] {
+  padding-left: 10px !important; padding-right: 0 !important; width: 68px !important; overflow: hidden !important;
+}
+${DM_CHAT} {
+  flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; max-width: none !important;
+  height: 100% !important; margin: 0 !important;
+}
+${DM_CHAT} :is(textarea, [contenteditable="true"]) { min-width: 0 !important; }
+html:has(${DM_LIST}) #fixed-top-container { HIDE }
 #fixed-top-container { top: 6px !important; right: 6px !important; left: auto !important; width: auto !important; }
 
 /* ---- Video-Seite: Video füllt den Bildschirm, Kommentare darunter ---- */

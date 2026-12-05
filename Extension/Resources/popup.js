@@ -3,9 +3,7 @@
   // src/core/messages.ts
   var STORAGE_KEYS = {
     settings: "settings",
-    state: "state",
-    /** Zuletzt gesehene TikTok-Ansicht: true = mobile Website, false = Desktop-Website. */
-    tiktokMobile: "tt:mobile"
+    state: "state"
   };
 
   // src/core/settings.ts
@@ -33,7 +31,6 @@
       singleVideoLock: true,
       allowProfileSwipe: true,
       searchGridLimit: 24,
-      username: "",
       hideAppPrompts: true,
       uiPolish: true,
       phoneLayout: true

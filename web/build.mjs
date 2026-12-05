@@ -14,7 +14,6 @@ const entries = {
   tiktok: 'src/content/tiktok.ts',
   background: 'src/background/background.ts',
   popup: 'src/popup/popup.ts',
-  start: 'src/start/start.ts',
 };
 
 await rm(out, { recursive: true, force: true });

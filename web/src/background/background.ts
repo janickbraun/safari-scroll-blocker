@@ -2,7 +2,6 @@
  * Background (nicht-persistent). Enthält bewusst keine Plattform-Logik,
  * nur Dienste, die Content Scripts selbst nicht aufrufen können:
  *  - Stylesheets per scripting.insertCSS/removeCSS ein-/ausspielen (PLAN.md 3.4, Regel 3)
- *  - Tab auf die Erweiterungs-Startseite lenken (TikTok)
  *  - Navigationskontext pro Tab in storage.session halten (Regel 8)
  * Keine Netzwerkanfragen, keine Timer.
  */
@@ -85,8 +84,6 @@ browser.runtime.onMessage.addListener((raw: ToBackground, sender) => {
       return session.set({ [ctxKey(tabId)]: raw.ctx }).then(() => true);
     case 'css':
       return applyCss(tabId, frameId, raw.css).then(() => true, (e) => ({ error: String(e) }));
-    case 'leaveToStart':
-      return browser.tabs.update(tabId, { url: browser.runtime.getURL('start.html') }).then(() => true);
     default:
       return undefined;
   }
