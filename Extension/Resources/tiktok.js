@@ -3,6 +3,9 @@
   // src/platforms/tiktok.config.ts
   var USER = "@([A-Za-z0-9._-]{1,40})";
   var cls = (name) => `:is([class*="-${name} "], [class$="-${name}"])`;
+  var BAR = 68;
+  var NAV_ZOOM = 1.4;
+  var NAV_GROUPS = `:is(${["DivFixedContentContainer", "DivScrollingContentContainer", "DivMainNavContainer", "DivSearchWrapper"].map(cls).join(", ")})`;
   var DM_LIST = `:is(${["DivConversationListContainer", "DivConversationList", "DivConversationListWrapper", "DivChatListContainer"].map(cls).join(", ")})`;
   var DM_CHAT = `:is(${["DivChatBox", "DivChatContainer", "DivChatBoxContainer", "DivChatMainContainer"].map(cls).join(", ")})`;
   var DM_ROW = `:is(${["DivMessageContainer", "DivMessageLayoutContainer", "DivMessagesContainer"].map(cls).join(", ")}, div:has(> ${DM_LIST}))`;
@@ -127,10 +130,10 @@ ${cls("DivSideNavPlaceholderContainer")} {
 }
 ${cls("DivSideNavContainer")} {
   position: fixed !important; inset: auto 0 0 0 !important;
-  width: 100% !important; height: calc(54px + env(safe-area-inset-bottom)) !important;
+  width: 100% !important; height: calc(${BAR}px + env(safe-area-inset-bottom)) !important;
   padding: 0 4px env(safe-area-inset-bottom) !important;
   display: flex !important; flex-direction: row !important;
-  align-items: center !important; justify-content: space-around !important;
+  align-items: center !important; justify-content: space-evenly !important;
   border-top: 1px solid rgba(128, 128, 128, 0.25) !important;
   border-right: 0 !important;
   z-index: 1000 !important; overflow: visible !important;
@@ -138,6 +141,11 @@ ${cls("DivSideNavContainer")} {
 ${cls("DivFixedContentContainer")}, ${cls("DivScrollingContentContainer")},
 ${cls("DivMainNavContainer")}, ${cls("DivSearchWrapper")} {
   display: contents !important;
+}
+/* Einträge: größer (Symbole + Tippflächen) und gleichmäßig verteilt. Abstandhalter der
+   Desktop-Leiste (flex-grow, margin-top: auto …) werden neutralisiert. */
+${NAV_GROUPS} > :not(${NAV_GROUPS}) {
+  flex: 0 0 auto !important; margin: 0 !important; zoom: ${NAV_ZOOM} !important;
 }
 ${cls("DivSideNavContainer")} ${cls("DivLogoWrapper")},
 ${cls("SubMainNavContentContainer")}, ${cls("SubMainNavFooterContainer")},
@@ -150,7 +158,7 @@ div:has(> a[data-e2e="nav-upload"]) { HIDE }
   width: 100% !important; max-width: 100% !important; min-width: 0 !important;
 }
 [id^="main-content-"]:not(#main-content-video_detail) {
-  padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  padding-bottom: calc(${BAR + 10}px + env(safe-area-inset-bottom)) !important;
 }
 #top-right-action-bar > div:has(#top-right-get-coins-button),
 #top-right-action-bar ${cls("DivVerticalDivider")} { HIDE }
@@ -160,7 +168,7 @@ div:has(> a[data-e2e="nav-upload"]) { HIDE }
    solange sie offen ist (Recon 05.12.2026). */
 ${cls("DivSideNavContainer")} ${cls("DivDrawerContainer")} {
   position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
-  bottom: calc(54px + env(safe-area-inset-bottom)) !important;
+  bottom: calc(${BAR}px + env(safe-area-inset-bottom)) !important;
   width: 100% !important; max-width: none !important; height: auto !important;
   padding-top: env(safe-area-inset-top) !important; border-radius: 0 !important;
   overflow-x: hidden !important; overflow-y: auto !important; z-index: 1001 !important;
@@ -183,7 +191,7 @@ ${cls("DivDrawerCloseButtonContainer")} { top: calc(12px + env(safe-area-inset-t
 :is([id^="main-content-message"], ${DM_ROW}) {
   display: flex !important; flex-direction: row !important;
   width: 100% !important; max-width: none !important; min-width: 0 !important;
-  height: calc(100svh - 54px - env(safe-area-inset-bottom)) !important; min-height: 0 !important;
+  height: calc(100svh - ${BAR}px - env(safe-area-inset-bottom)) !important; min-height: 0 !important;
   margin: 0 !important; padding: 0 !important; gap: 0 !important;
 }
 ${DM_LIST} {
@@ -209,7 +217,7 @@ ${cls("DivVideoDetailContainer")}, ${cls("DivVideoDetailContainer")} ${cls("DivC
 }
 ${cls("DivVideoDetailContainer")} ${cls("DivLeftContainer")} {
   width: 100% !important; max-width: none !important;
-  height: calc(100svh - 54px - env(safe-area-inset-bottom)) !important;
+  height: calc(100svh - ${BAR}px - env(safe-area-inset-bottom)) !important;
 }
 ${cls("DivVideoDetailContainer")} #column-list-container,
 ${cls("DivVideoDetailContainer")} [data-e2e="recommend-list-item-container"] {
@@ -229,7 +237,7 @@ ${cls("DivVideoDetailContainer")} ${cls("SectionActionBarContainer")} {
 }
 ${cls("DivVideoListTabBarWrapper")} {
   position: static !important; width: 100% !important; max-width: none !important;
-  height: auto !important; padding: 8px 12px calc(72px + env(safe-area-inset-bottom)) !important;
+  height: auto !important; padding: 8px 12px calc(${BAR + 18}px + env(safe-area-inset-bottom)) !important;
 }
 ${cls("DivVideoListTabBarWrapper")} ${cls("VideoDetailContentPanelSpacer")} { HIDE }
 
