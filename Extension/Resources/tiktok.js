@@ -4,7 +4,6 @@
   var USER = "@([A-Za-z0-9._-]{1,40})";
   var cls = (name) => `:is([class*="-${name} "], [class$="-${name}"])`;
   var BAR = 68;
-  var NAV_ZOOM = 1.4;
   var NAV_GROUPS = `:is(${["DivFixedContentContainer", "DivScrollingContentContainer", "DivMainNavContainer", "DivSearchWrapper"].map(cls).join(", ")})`;
   var DM_LIST = `:is(${["DivConversationListContainer", "DivConversationList", "DivConversationListWrapper", "DivChatListContainer"].map(cls).join(", ")})`;
   var DM_CHAT = `:is(${["DivChatBox", "DivChatContainer", "DivChatBoxContainer", "DivChatMainContainer"].map(cls).join(", ")})`;
@@ -123,6 +122,8 @@ ${cls("DivFeedNavigationContainer")}, [data-e2e="feed-navigation-next"],
       // Desktop-Website auf dem iPhone (Recon 05.12.2026, Desktop-DOM bei 393 pt Breite):
       // Seitenleiste → untere Tab-Leiste, Inhalte volle Breite, Video im Hochformat,
       // Kommentare darunter, Profil-Raster dreispaltig.
+      // Sichtbare Vergrößerung der Tab-Leisten-Symbole, unabhängig vom Seitenzoom (core/css.ts).
+      phoneNavZoom: 1.45,
       phoneLayout: `
 /* ---- Seitenleiste → Tab-Leiste unten ---- */
 ${cls("DivSideNavPlaceholderContainer")} {
@@ -133,7 +134,8 @@ ${cls("DivSideNavContainer")} {
   width: 100% !important; height: calc(${BAR}px + env(safe-area-inset-bottom)) !important;
   padding: 0 4px env(safe-area-inset-bottom) !important;
   display: flex !important; flex-direction: row !important;
-  align-items: center !important; justify-content: center !important; gap: 6px !important;
+  box-sizing: border-box !important;
+  align-items: center !important; justify-content: safe center !important; gap: 4px !important;
   border-top: 1px solid rgba(128, 128, 128, 0.25) !important;
   border-right: 0 !important;
   z-index: 1000 !important; overflow: visible !important;
@@ -145,8 +147,12 @@ ${cls("DivMainNavContainer")}, ${cls("DivSearchWrapper")} {
 /* Einträge: größer (Symbole + Tippflächen), mittig ohne Lücken aneinandergereiht.
    Abstandhalter der Desktop-Leiste (flex-grow, margin-top: auto …) werden neutralisiert. */
 ${NAV_GROUPS} > :not(${NAV_GROUPS}) {
-  flex: 0 0 auto !important; margin: 0 !important; zoom: ${NAV_ZOOM} !important;
+  flex: 0 0 auto !important; width: auto !important; margin: 0 !important; zoom: NAVZOOM !important;
 }
+/* Hüllen ohne bedienbaren Eintrag (z. B. die Hülle um „Hochladen“, die sonst als leerer,
+   100 % breiter Block alle Symbole aus dem Bild schiebt – Recon 05.12.2026). */
+${NAV_GROUPS} > :not(${NAV_GROUPS}):not(:is(a, button)):not(:has(a, button)),
+${NAV_GROUPS} > :not(${NAV_GROUPS}):has([data-e2e="nav-upload"]) { HIDE }
 ${cls("DivSideNavContainer")} ${cls("DivLogoWrapper")},
 ${cls("SubMainNavContentContainer")}, ${cls("SubMainNavFooterContainer")},
 ${cls("DivSideNavContainer")} ${cls("DivAnimationCover")},
@@ -174,7 +180,9 @@ ${cls("DivSideNavContainer")} ${cls("DivDrawerContainer")} {
   overflow-x: hidden !important; overflow-y: auto !important; z-index: 1001 !important;
 }
 ${cls("DivSideNavContainer")} ${cls("DivDrawerMask")} {
-  position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+  bottom: calc(${BAR}px + env(safe-area-inset-bottom)) !important;
+  width: 100% !important; height: auto !important;
 }
 ${cls("DivDrawerContainer")} ${cls("DivSearchContainer")},
 ${cls("DivDrawerContainer")} ${cls("DivSearchFormContainer")},
@@ -410,8 +418,9 @@ ${css2.trim()}`);
     if (sw.hideAppPrompts) add("appPrompts", c.appPrompts);
     if (sw.uiPolish) add("polish", c.polish);
     if (sw.phoneLayout && st.desktopOnPhone) {
-      add("phoneLayout", c.phoneLayout);
       const zoom = Math.min(200, Math.max(100, Math.round(Number(sw.pageZoom) || 100)));
+      const navZoom = ((c.phoneNavZoom ?? 1) / (zoom / 100)).toFixed(3);
+      add("phoneLayout", c.phoneLayout?.replaceAll("NAVZOOM", navZoom));
       if (zoom > 100) add("pageZoom", `html { zoom: ${zoom / 100} !important; }`);
     }
     if (st.routeKind === "explore") {

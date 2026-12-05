@@ -81,6 +81,12 @@ export interface PlatformCss {
    */
   phoneLayout?: string;
   /**
+   * Sichtbare Vergrößerung der Tab-Leisten-Einträge im Handy-Layout. Der Platzhalter
+   * `NAVZOOM` in phoneLayout wird durch diesen Wert geteilt durch den Seitenzoom ersetzt,
+   * damit die Leiste bei jedem Seitenzoom gleich groß bleibt und ins Bild passt.
+   */
+  phoneNavZoom?: number;
+  /**
    * Gesperrter Feed bei leaveTo 'hide': Feed-Inhalt ausblenden, Navigation
    * (Suche, Nachrichten, Profil) bleibt bedienbar.
    */

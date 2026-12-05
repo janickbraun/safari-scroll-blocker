@@ -45,10 +45,11 @@ export function buildCss(config: PlatformConfig, sw: PlatformSwitches, st: CssSt
   if (sw.hideAppPrompts) add('appPrompts', c.appPrompts);
   if (sw.uiPolish) add('polish', c.polish);
   if (sw.phoneLayout && st.desktopOnPhone) {
-    add('phoneLayout', c.phoneLayout);
     // Wie Safaris Seitenzoom: WebKit rechnet Viewport-Einheiten und fixierte Elemente
     // unter `zoom` korrekt um (im Simulator geprüft, 05.12.2026).
     const zoom = Math.min(200, Math.max(100, Math.round(Number(sw.pageZoom) || 100)));
+    const navZoom = ((c.phoneNavZoom ?? 1) / (zoom / 100)).toFixed(3);
+    add('phoneLayout', c.phoneLayout?.replaceAll('NAVZOOM', navZoom));
     if (zoom > 100) add('pageZoom', `html { zoom: ${zoom / 100} !important; }`);
   }
 

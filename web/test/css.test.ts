@@ -11,7 +11,7 @@ test('CSS: kein HIDE-Platzhalter bleibt übrig', () => {
   for (const cfg of [instagram, tiktok]) {
     for (const routeKind of ['home', 'explore', 'video', 'search_results'] as const) {
       const css = buildCss(cfg, switchesFor(DEFAULT_SETTINGS, cfg.id), { ...base, routeKind, playerLock: true, activeFeatures: ['ig_reels', 'tt_foryou'] });
-      assert.ok(!/\bHIDE\b|LIMIT1|ROWS/.test(css), `${cfg.id}/${routeKind}`);
+      assert.ok(!/\bHIDE\b|LIMIT1|ROWS|NAVZOOM/.test(css), `${cfg.id}/${routeKind}`);
     }
   }
 });
@@ -62,4 +62,14 @@ test('CSS: Seitenzoom nur auf der Desktop-Website am iPhone, begrenzt auf 100–
   assert.ok(!buildCss(tiktok, sw, { ...base, routeKind: 'profile' }).includes('zoom: 1.25'));
   assert.ok(!buildCss(tiktok, { ...sw, pageZoom: 100 }, { ...base, routeKind: 'profile', desktopOnPhone: true }).includes('html { zoom'));
   assert.match(buildCss(tiktok, { ...sw, pageZoom: 500 }, { ...base, routeKind: 'profile', desktopOnPhone: true }), /html \{ zoom: 2 !important; \}/);
+});
+
+test('CSS: Tab-Leiste bleibt bei jedem Seitenzoom gleich groß', () => {
+  const s = structuredClone(DEFAULT_SETTINGS);
+  for (const [pz, nz] of [[100, '1.450'], [125, '1.160'], [150, '0.967']] as const) {
+    s.tiktok.pageZoom = pz;
+    const css = buildCss(tiktok, switchesFor(s, 'tiktok'), { ...base, routeKind: 'profile', desktopOnPhone: true });
+    assert.ok(!css.includes('NAVZOOM'), `Platzhalter übrig bei ${pz} %`);
+    assert.ok(css.includes(`zoom: ${nz} !important`), `Symbolzoom bei ${pz} %`);
+  }
 });

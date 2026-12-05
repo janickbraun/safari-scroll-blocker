@@ -280,8 +280,9 @@ ${css2.trim()}`);
     if (sw.hideAppPrompts) add("appPrompts", c.appPrompts);
     if (sw.uiPolish) add("polish", c.polish);
     if (sw.phoneLayout && st.desktopOnPhone) {
-      add("phoneLayout", c.phoneLayout);
       const zoom = Math.min(200, Math.max(100, Math.round(Number(sw.pageZoom) || 100)));
+      const navZoom = ((c.phoneNavZoom ?? 1) / (zoom / 100)).toFixed(3);
+      add("phoneLayout", c.phoneLayout?.replaceAll("NAVZOOM", navZoom));
       if (zoom > 100) add("pageZoom", `html { zoom: ${zoom / 100} !important; }`);
     }
     if (st.routeKind === "explore") {
