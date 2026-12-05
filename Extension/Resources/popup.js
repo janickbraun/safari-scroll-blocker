@@ -33,7 +33,8 @@
       searchGridLimit: 24,
       hideAppPrompts: true,
       uiPolish: true,
-      phoneLayout: true
+      phoneLayout: true,
+      pageZoom: 125
     },
     general: {
       pauseWaitSeconds: 30,

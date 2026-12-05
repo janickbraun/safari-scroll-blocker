@@ -133,7 +133,7 @@ ${cls("DivSideNavContainer")} {
   width: 100% !important; height: calc(${BAR}px + env(safe-area-inset-bottom)) !important;
   padding: 0 4px env(safe-area-inset-bottom) !important;
   display: flex !important; flex-direction: row !important;
-  align-items: center !important; justify-content: space-evenly !important;
+  align-items: center !important; justify-content: center !important; gap: 6px !important;
   border-top: 1px solid rgba(128, 128, 128, 0.25) !important;
   border-right: 0 !important;
   z-index: 1000 !important; overflow: visible !important;
@@ -142,8 +142,8 @@ ${cls("DivFixedContentContainer")}, ${cls("DivScrollingContentContainer")},
 ${cls("DivMainNavContainer")}, ${cls("DivSearchWrapper")} {
   display: contents !important;
 }
-/* Einträge: größer (Symbole + Tippflächen) und gleichmäßig verteilt. Abstandhalter der
-   Desktop-Leiste (flex-grow, margin-top: auto …) werden neutralisiert. */
+/* Einträge: größer (Symbole + Tippflächen), mittig ohne Lücken aneinandergereiht.
+   Abstandhalter der Desktop-Leiste (flex-grow, margin-top: auto …) werden neutralisiert. */
 ${NAV_GROUPS} > :not(${NAV_GROUPS}) {
   flex: 0 0 auto !important; margin: 0 !important; zoom: ${NAV_ZOOM} !important;
 }
@@ -409,7 +409,11 @@ ${css2.trim()}`);
     for (const f of st.activeFeatures) add(`nav:${f}`, c.navEntries[f]);
     if (sw.hideAppPrompts) add("appPrompts", c.appPrompts);
     if (sw.uiPolish) add("polish", c.polish);
-    if (sw.phoneLayout && st.desktopOnPhone) add("phoneLayout", c.phoneLayout);
+    if (sw.phoneLayout && st.desktopOnPhone) {
+      add("phoneLayout", c.phoneLayout);
+      const zoom = Math.min(200, Math.max(100, Math.round(Number(sw.pageZoom) || 100)));
+      if (zoom > 100) add("pageZoom", `html { zoom: ${zoom / 100} !important; }`);
+    }
     if (st.routeKind === "explore") {
       if (sw.blockExploreGrid) add("route:explore", c.route.explore);
     } else {
@@ -694,7 +698,8 @@ ${LEAVING_CSS.trim()}`;
       searchGridLimit: 24,
       hideAppPrompts: true,
       uiPolish: true,
-      phoneLayout: true
+      phoneLayout: true,
+      pageZoom: 125
     },
     general: {
       pauseWaitSeconds: 30,
@@ -754,7 +759,8 @@ ${LEAVING_CSS.trim()}`;
         blockExploreGrid: s2.blockExploreGrid,
         hideHomeFeedVideos: s2.hideHomeFeedVideos,
         hideSuggestedPosts: s2.hideSuggestedPosts,
-        phoneLayout: false
+        phoneLayout: false,
+        pageZoom: 100
       };
     }
     const s = settings.tiktok;
@@ -768,7 +774,8 @@ ${LEAVING_CSS.trim()}`;
       blockExploreGrid: false,
       hideHomeFeedVideos: false,
       hideSuggestedPosts: false,
-      phoneLayout: s.phoneLayout
+      phoneLayout: s.phoneLayout,
+      pageZoom: s.pageZoom
     };
   }
 

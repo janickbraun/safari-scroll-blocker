@@ -31,6 +31,11 @@ export interface TiktokSettings {
   uiPolish: boolean;
   /** Desktop-Website auf dem iPhone handytauglich anordnen. */
   phoneLayout: boolean;
+  /**
+   * Seitenzoom in Prozent für die Desktop-Website auf dem iPhone (wie Safaris
+   * Seitenzoom, aber per CSS `zoom`). 100 = aus.
+   */
+  pageZoom: number;
 }
 
 export interface GeneralSettings {
@@ -78,6 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
     hideAppPrompts: true,
     uiPolish: true,
     phoneLayout: true,
+    pageZoom: 125,
   },
   general: {
     pauseWaitSeconds: 30,
@@ -160,6 +166,8 @@ export interface PlatformSwitches {
   hideHomeFeedVideos: boolean;
   hideSuggestedPosts: boolean;
   phoneLayout: boolean;
+  /** Seitenzoom in Prozent (nur mit phoneLayout auf der Desktop-Website). */
+  pageZoom: number;
 }
 
 export function switchesFor(settings: Settings, id: PlatformId): PlatformSwitches {
@@ -176,6 +184,7 @@ export function switchesFor(settings: Settings, id: PlatformId): PlatformSwitche
       hideHomeFeedVideos: s.hideHomeFeedVideos,
       hideSuggestedPosts: s.hideSuggestedPosts,
       phoneLayout: false,
+      pageZoom: 100,
     };
   }
   const s = settings.tiktok;
@@ -190,5 +199,6 @@ export function switchesFor(settings: Settings, id: PlatformId): PlatformSwitche
     hideHomeFeedVideos: false,
     hideSuggestedPosts: false,
     phoneLayout: s.phoneLayout,
+    pageZoom: s.pageZoom,
   };
 }

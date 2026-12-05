@@ -39,6 +39,8 @@ Legende: ✅ bestanden · 🟡 teilweise/vorläufig · ❌ fehlgeschlagen · ⬜
 | 31 | TT | Desktop-Website: Suche über die Tab-Leiste | Such-Schublade bildschirmfüllend, Absenden öffnet Treffer | ⬜ offen | 05.12.2026 | Schublade im Browser vermessen, auf dem iPhone prüfen |
 | 32 | TT | Desktop-Website anfordern → Profil, Video-Overlay | Untere Tab-Leiste, 3er-Raster; Video oben, Infos/Kommentare darunter | ✅ Simulator | 05.12.2026 | Nicht eingeloggt; Overlay-Wischen bleibt beim Profil |
 | 33 | TT | Desktop-Website: Video-Seite, Suchtreffer, Nachrichten (Avatar-Spalte + Chat) | Video bildschirmfüllend, Aktionen rechts, kein Weiterwischen; Suche/Nachrichten bedienbar | ⬜ offen | 05.12.2026 | Ohne Login Login-Wand bzw. Serverfehler – auf dem iPhone mit Login prüfen |
+| 34 | TT | Desktop-Website: Seitenzoom (Popup, Standard 125 %) | Alles größer wie bei Safaris Seitenzoom, Leiste unten bündig. Safari-Zoom dafür auf 100 % | ⬜ offen | 05.12.2026 | CSS `zoom` auf `html`; WebKit-Verhalten (svh, fixed) im Simulator mit Testseite geprüft |
+| 35 | beide | Untere Leiste | Symbole mittig ohne Lücken aneinander, keine leere Stelle für Reels | ⬜ offen | 05.12.2026 | IG-Selektoren geschätzt (Leiste = Einträge mit `/` und `/explore/`) |
 
 ## Bekannte Beobachtungen
 

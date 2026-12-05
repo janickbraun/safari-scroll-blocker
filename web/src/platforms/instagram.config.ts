@@ -72,6 +72,10 @@ export const instagram: PlatformConfig = {
       // Reels-Tab in der unteren/seitlichen Navigation.
       ig_reels: `
 a[href="/reels/"], a[href="/reels"] { HIDE }
+/* Hülle des Reels-Tabs mit ausblenden, sonst bleibt in der Leiste eine Lücke.
+   Nur Hüllen, die außer Reels-Links nichts verlinken. */
+:is(div, span, li):has(> a[href="/reels/"], > a[href="/reels"]):not(:has(a:not([href^="/reels"]))),
+:is(div, span, li):has(> * > a[href="/reels/"], > * > a[href="/reels"]):not(:has(a:not([href^="/reels"]))) { HIDE }
 `,
     },
 
@@ -106,6 +110,18 @@ article, video, main [role="button"] { touch-action: manipulation; }
 [role="dialog"], [role="dialog"] * { overscroll-behavior: contain; }
 /* Kein Auto-Zoom beim Fokussieren (Instagram setzt meist schon maximum-scale=1) */
 input, textarea, [contenteditable="true"] { font-size: max(16px, 1em) !important; }
+/* Untere Leiste (mobil): Symbole mittig und ohne Lücken aneinanderreihen.
+   Leiste = Element, dessen Einträge Home und Explore verlinken (1 oder 2 Hüllen tief),
+   mit mindestens 4 Einträgen (schließt äußere Container aus). */
+@media (max-width: 767px) {
+  div:has(> * > a[href="/"]):has(> * > a[href="/explore/"]):has(> :nth-child(4)), div:has(> * > * > a[href="/"]):has(> * > * > a[href="/explore/"]):has(> :nth-child(4)) {
+    justify-content: center !important; gap: 6px !important;
+  }
+  div:has(> * > a[href="/"]):has(> * > a[href="/explore/"]):has(> :nth-child(4)) > *, div:has(> * > * > a[href="/"]):has(> * > * > a[href="/explore/"]):has(> :nth-child(4)) > * {
+    flex: 0 0 60px !important; width: 60px !important; min-width: 0 !important; max-width: 60px !important;
+    margin: 0 !important;
+  }
+}
 `,
 
     route: {

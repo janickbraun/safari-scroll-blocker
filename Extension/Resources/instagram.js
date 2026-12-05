@@ -79,6 +79,10 @@
         // Reels-Tab in der unteren/seitlichen Navigation.
         ig_reels: `
 a[href="/reels/"], a[href="/reels"] { HIDE }
+/* Hülle des Reels-Tabs mit ausblenden, sonst bleibt in der Leiste eine Lücke.
+   Nur Hüllen, die außer Reels-Links nichts verlinken. */
+:is(div, span, li):has(> a[href="/reels/"], > a[href="/reels"]):not(:has(a:not([href^="/reels"]))),
+:is(div, span, li):has(> * > a[href="/reels/"], > * > a[href="/reels"]):not(:has(a:not([href^="/reels"]))) { HIDE }
 `
       },
       appPrompts: `
@@ -111,6 +115,18 @@ article, video, main [role="button"] { touch-action: manipulation; }
 [role="dialog"], [role="dialog"] * { overscroll-behavior: contain; }
 /* Kein Auto-Zoom beim Fokussieren (Instagram setzt meist schon maximum-scale=1) */
 input, textarea, [contenteditable="true"] { font-size: max(16px, 1em) !important; }
+/* Untere Leiste (mobil): Symbole mittig und ohne Lücken aneinanderreihen.
+   Leiste = Element, dessen Einträge Home und Explore verlinken (1 oder 2 Hüllen tief),
+   mit mindestens 4 Einträgen (schließt äußere Container aus). */
+@media (max-width: 767px) {
+  div:has(> * > a[href="/"]):has(> * > a[href="/explore/"]):has(> :nth-child(4)), div:has(> * > * > a[href="/"]):has(> * > * > a[href="/explore/"]):has(> :nth-child(4)) {
+    justify-content: center !important; gap: 6px !important;
+  }
+  div:has(> * > a[href="/"]):has(> * > a[href="/explore/"]):has(> :nth-child(4)) > *, div:has(> * > * > a[href="/"]):has(> * > * > a[href="/explore/"]):has(> :nth-child(4)) > * {
+    flex: 0 0 60px !important; width: 60px !important; min-width: 0 !important; max-width: 60px !important;
+    margin: 0 !important;
+  }
+}
 `,
       route: {
         // Explore: Raster ausblenden, Suchfeld bleibt.
@@ -263,7 +279,11 @@ ${css2.trim()}`);
     for (const f of st.activeFeatures) add(`nav:${f}`, c.navEntries[f]);
     if (sw.hideAppPrompts) add("appPrompts", c.appPrompts);
     if (sw.uiPolish) add("polish", c.polish);
-    if (sw.phoneLayout && st.desktopOnPhone) add("phoneLayout", c.phoneLayout);
+    if (sw.phoneLayout && st.desktopOnPhone) {
+      add("phoneLayout", c.phoneLayout);
+      const zoom = Math.min(200, Math.max(100, Math.round(Number(sw.pageZoom) || 100)));
+      if (zoom > 100) add("pageZoom", `html { zoom: ${zoom / 100} !important; }`);
+    }
     if (st.routeKind === "explore") {
       if (sw.blockExploreGrid) add("route:explore", c.route.explore);
     } else {
@@ -548,7 +568,8 @@ ${LEAVING_CSS.trim()}`;
       searchGridLimit: 24,
       hideAppPrompts: true,
       uiPolish: true,
-      phoneLayout: true
+      phoneLayout: true,
+      pageZoom: 125
     },
     general: {
       pauseWaitSeconds: 30,
@@ -608,7 +629,8 @@ ${LEAVING_CSS.trim()}`;
         blockExploreGrid: s2.blockExploreGrid,
         hideHomeFeedVideos: s2.hideHomeFeedVideos,
         hideSuggestedPosts: s2.hideSuggestedPosts,
-        phoneLayout: false
+        phoneLayout: false,
+        pageZoom: 100
       };
     }
     const s = settings.tiktok;
@@ -622,7 +644,8 @@ ${LEAVING_CSS.trim()}`;
       blockExploreGrid: false,
       hideHomeFeedVideos: false,
       hideSuggestedPosts: false,
-      phoneLayout: s.phoneLayout
+      phoneLayout: s.phoneLayout,
+      pageZoom: s.pageZoom
     };
   }
 

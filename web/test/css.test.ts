@@ -55,3 +55,11 @@ test('CSS: TikTok-Feed wird nur bei gesperrtem Feed ausgeblendet', () => {
   assert.ok(!buildCss(tiktok, sw, { ...base, routeKind: 'profile' }).includes(marker));
   assert.ok(buildCss(tiktok, sw, { ...base, routeKind: 'feed_blocked', feedHidden: true }).includes(marker));
 });
+
+test('CSS: Seitenzoom nur auf der Desktop-Website am iPhone, begrenzt auf 100–200 %', () => {
+  const sw = switchesFor(DEFAULT_SETTINGS, 'tiktok');
+  assert.match(buildCss(tiktok, sw, { ...base, routeKind: 'profile', desktopOnPhone: true }), /html \{ zoom: 1\.25 !important; \}/);
+  assert.ok(!buildCss(tiktok, sw, { ...base, routeKind: 'profile' }).includes('zoom: 1.25'));
+  assert.ok(!buildCss(tiktok, { ...sw, pageZoom: 100 }, { ...base, routeKind: 'profile', desktopOnPhone: true }).includes('html { zoom'));
+  assert.match(buildCss(tiktok, { ...sw, pageZoom: 500 }, { ...base, routeKind: 'profile', desktopOnPhone: true }), /html \{ zoom: 2 !important; \}/);
+});
