@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+
+# Node / Web-Build
+web/node_modules/
+web/.cache/
+
+# Lokale Claude-Code-Einstellungen
+.claude/settings.local.json
