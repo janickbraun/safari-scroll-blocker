@@ -12,15 +12,26 @@
   <p class="lead">„Für dich“ ist gesperrt. Suche gezielt oder schau, was Freunde machen.</p>
 
   <form id="search" role="search">
-    <input id="q" type="search" placeholder="Auf TikTok suchen" autocomplete="off" enterkeyhint="search" aria-label="Suchbegriff">
+    <input id="q" type="search" placeholder="Personen auf TikTok suchen" autocomplete="off" enterkeyhint="search" aria-label="Suchbegriff">
     <button class="btn" type="submit">Suchen</button>
   </form>
 
   <nav>
     <a id="link-friends" href="https://www.tiktok.com/friends">Freunde<small>Videos von Freunden</small></a>
     <a id="link-profile" href="https://www.tiktok.com/" hidden>Mein Profil<small id="profile-name"></small></a>
-    <a href="https://www.tiktok.com/inbox">Posteingang<small>Nachrichten und Aktivität</small></a>
+    <a id="link-inbox" href="https://www.tiktok.com/inbox">Posteingang<small>Nachrichten und Aktivität</small></a>
   </nav>
+
+  <section id="desktop-tip" class="tip" hidden>
+    <h2>Tipp: Desktop-Website für TikTok</h2>
+    <p>Die mobile TikTok-Seite leitet Videos, Suchtreffer und Hashtags absichtlich in die App bzw. den App Store weiter. Hier findest du deshalb nur Personen. Auf der Desktop-Website funktionieren Suche, Videos und Nachrichten im Browser.</p>
+    <ol>
+      <li>tiktok.com öffnen (z. B. über „Freunde“ oben)</li>
+      <li>Links in der Adressleiste auf das Seiten-Symbol tippen, dann auf „…“</li>
+      <li>Unter „Website-Einstellungen für tiktok.com“ <strong>Desktop-Website anfordern</strong> einschalten</li>
+    </ol>
+    <p class="hint">Safari merkt sich das nur für tiktok.com. Die Sperren gelten dort genauso.</p>
+  </section>
 
   <script src="start.js"></script>
 </body>

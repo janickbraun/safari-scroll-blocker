@@ -36,3 +36,15 @@ test('CSS: Debug-Modus blendet nicht aus, sondern umrandet', () => {
   assert.ok(!css.includes('display: none'));
   assert.ok(css.includes('outline'));
 });
+
+test('CSS: Handy-Layout nur bei Desktop-Website auf dem iPhone', () => {
+  const sw = switchesFor(DEFAULT_SETTINGS, 'tiktok');
+  const marker = '#user-post-item-list';
+  assert.ok(!buildCss(tiktok, sw, { ...base, routeKind: 'profile' }).includes(marker));
+  assert.ok(buildCss(tiktok, sw, { ...base, routeKind: 'profile', desktopOnPhone: true }).includes(marker));
+  const off = structuredClone(DEFAULT_SETTINGS);
+  off.tiktok.phoneLayout = false;
+  assert.ok(!buildCss(tiktok, switchesFor(off, 'tiktok'), { ...base, routeKind: 'profile', desktopOnPhone: true }).includes(marker));
+  // Instagram hat kein Handy-Layout.
+  assert.ok(!buildCss(instagram, switchesFor(DEFAULT_SETTINGS, 'instagram'), { ...base, routeKind: 'profile', desktopOnPhone: true }).includes(marker));
+});

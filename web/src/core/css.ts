@@ -14,6 +14,8 @@ export interface CssState {
   playerLock: boolean;
   /** Feed-Features, deren Sperre gerade aktiv ist (inkl. Pause-Berücksichtigung). */
   activeFeatures: FeedFeature[];
+  /** Desktop-Website auf einem Handy (core/device.ts). */
+  desktopOnPhone?: boolean;
   debug: boolean;
 }
 
@@ -40,6 +42,7 @@ export function buildCss(config: PlatformConfig, sw: PlatformSwitches, st: CssSt
   for (const f of st.activeFeatures) add(`nav:${f}`, c.navEntries[f]);
   if (sw.hideAppPrompts) add('appPrompts', c.appPrompts);
   if (sw.uiPolish) add('polish', c.polish);
+  if (sw.phoneLayout && st.desktopOnPhone) add('phoneLayout', c.phoneLayout);
 
   if (st.routeKind === 'explore') {
     if (sw.blockExploreGrid) add('route:explore', c.route.explore);

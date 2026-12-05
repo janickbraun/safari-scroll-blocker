@@ -75,6 +75,11 @@ export interface PlatformCss {
   appPrompts: string;
   /** Kosmetischer Feinschliff. */
   polish: string;
+  /**
+   * Desktop-Website auf dem Handy („Desktop-Website anfordern“) wie eine
+   * Handy-App anordnen. Nur aktiv, wenn core/device.ts das erkennt.
+   */
+  phoneLayout?: string;
   /** Navigationseinträge zu gesperrten Feeds (pro Feature). */
   navEntries: Partial<Record<FeedFeature, string>>;
   /** Abhängig von der aktuellen Route (z. B. Explore-Raster ausblenden). */

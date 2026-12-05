@@ -2,6 +2,7 @@
 (() => {
   // src/platforms/tiktok.config.ts
   var USER = "@([A-Za-z0-9._-]{1,40})";
+  var cls = (name) => `:is([class*="-${name} "], [class$="-${name}"])`;
   var tiktok = {
     id: "tiktok",
     homePath: "/",
@@ -43,14 +44,16 @@
     css: {
       base: "",
       navEntries: {
-        tt_foryou: `[data-e2e="nav-foryou"], a[href="/foryou"] { HIDE }`,
-        tt_following: `[data-e2e="nav-following"], a[href="/following"] { HIDE }`,
+        tt_foryou: `[data-e2e="nav-foryou"], div:has(> [data-e2e="nav-foryou"]), a[href="/foryou"] { HIDE }`,
+        tt_following: `[data-e2e="nav-following"], div:has(> [data-e2e="nav-following"]), a[href="/following"] { HIDE }`,
         // „Home“ (home-icon) bleibt sichtbar: führt auf die erweiterungseigene Startseite.
         tt_explore: `[data-e2e="nav-explore"], a[href="/explore"],
 [data-e2e="nav-short-drama"], a[href="/shortdrama"],
+div:has(> [data-e2e="nav-explore"]), div:has(> [data-e2e="nav-short-drama"]),
 a[data-e2e="discover-icon"], a[href="/discover"], a[href^="/discover?"] { HIDE }`,
-        tt_live: `[data-e2e="nav-live"], a[href="/live"], a[href^="/live?"] { HIDE }`,
-        tt_friends: `[data-e2e="nav-friends"], a[href="/friends"] { HIDE }`
+        tt_live: `[data-e2e="nav-live"], a[href="/live"], a[href^="/live?"],
+${cls("DivLiveNavWrapper")} { HIDE }`,
+        tt_friends: `[data-e2e="nav-friends"], div:has(> [data-e2e="nav-friends"]), a[href="/friends"] { HIDE }`
       },
       appPrompts: `
 a[href^="itms-apps:"], a[href^="itms-appss:"], a[href^="itms:"], a[href*="apps.apple.com"],
@@ -75,6 +78,17 @@ a[href*="tiktokv.com/redirect"], a[href*="/download-link/"],
 div:has(> .app-launch-dialog-polyfill),
 div:has(> div > a[href*="tiktokv.com/redirect"]) { HIDE }
 
+/* Mobile Bottom-Sheets (Wrapper > [.tt-sheet__mask, .tt-sheet__container]), die in
+   die App führen: ganzen Wrapper ausblenden, sonst bleibt die Abdunklung stehen. */
+div:has(> .tt-sheet__mask):has(> .tt-sheet__container :is(
+  a[href*="tiktokv.com/redirect"], a[href*="/download-link/"], a[href^="snssdk"],
+  a[href*="apps.apple.com"], [data-e2e="bottom-cta-container"],
+  [data-e2e="launch-popup-open"], [data-e2e="returning-popup-open"])) { HIDE }
+
+/* Mobile Videoseite: „Jetzt ansehen / Jetzt nicht“-Dialog (TUX-Dialog, Recon 05.12.2026) */
+.tux-base-dialog:has([data-e2e="launch-popup-open"]),
+.tux-base-dialog:has([data-e2e="returning-popup-open"]) { HIDE }
+
 html:has([role="dialog"] a[href*="apps.apple.com"]) body,
 html:has([role="dialog"] [data-e2e="open-app"]) body {
   overflow: auto !important;
@@ -90,6 +104,126 @@ video, [data-e2e="feed-video"] { touch-action: manipulation; }
 input, textarea, [contenteditable="true"] { font-size: max(16px, 1em) !important; }
 `,
       route: {},
+      // Desktop-Website auf dem iPhone (Recon 05.12.2026, Desktop-DOM bei 393 pt Breite):
+      // Seitenleiste → untere Tab-Leiste, Inhalte volle Breite, Video im Hochformat,
+      // Kommentare darunter, Profil-Raster dreispaltig.
+      phoneLayout: `
+/* ---- Seitenleiste → Tab-Leiste unten ---- */
+${cls("DivSideNavPlaceholderContainer")} {
+  width: 0 !important; min-width: 0 !important; flex: 0 0 0 !important;
+}
+${cls("DivSideNavContainer")} {
+  position: fixed !important; inset: auto 0 0 0 !important;
+  width: 100% !important; height: calc(54px + env(safe-area-inset-bottom)) !important;
+  padding: 0 4px env(safe-area-inset-bottom) !important;
+  display: flex !important; flex-direction: row !important;
+  align-items: center !important; justify-content: space-around !important;
+  border-top: 1px solid rgba(128, 128, 128, 0.25) !important;
+  border-right: 0 !important;
+  z-index: 1000 !important; overflow: visible !important;
+}
+${cls("DivFixedContentContainer")}, ${cls("DivScrollingContentContainer")},
+${cls("DivMainNavContainer")}, ${cls("DivSearchWrapper")} {
+  display: contents !important;
+}
+${cls("DivSideNavContainer")} ${cls("DivLogoWrapper")},
+${cls("SubMainNavContentContainer")}, ${cls("SubMainNavFooterContainer")},
+${cls("DivSideNavContainer")} ${cls("DivAnimationCover")},
+div:has(> a[data-e2e="nav-upload"]) { HIDE }
+
+/* ---- Hauptbereich: volle Breite, Platz für die Tab-Leiste ---- */
+[id^="main-content-"], main#grid-main, ${cls("DivMainContainer")}, ${cls("UserContainer")} {
+  margin-left: 0 !important; padding-left: 0 !important; padding-right: 0 !important;
+  width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+}
+[id^="main-content-"]:not(#main-content-video_detail) {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+}
+#top-right-action-bar > ${cls("DivActionBarContainer")},
+#top-right-action-bar ${cls("DivVerticalDivider")} { HIDE }
+#fixed-top-container { top: 6px !important; right: 6px !important; left: auto !important; width: auto !important; }
+
+/* ---- Video-Seite: Video füllt den Bildschirm, Kommentare darunter ---- */
+${cls("DivVideoDetailContainer")}, ${cls("DivVideoDetailContainer")} ${cls("DivContentContainer")} {
+  display: block !important; height: auto !important; min-height: 0 !important;
+  width: 100% !important; padding: 0 !important;
+}
+${cls("DivVideoDetailContainer")} ${cls("DivLeftContainer")} {
+  width: 100% !important; max-width: none !important;
+  height: calc(100svh - 54px - env(safe-area-inset-bottom)) !important;
+}
+${cls("DivVideoDetailContainer")} #column-list-container,
+${cls("DivVideoDetailContainer")} [data-e2e="recommend-list-item-container"] {
+  width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important;
+}
+${cls("DivVideoDetailContainer")} ${cls("DivContentFlexLayout")} {
+  position: relative !important; width: 100% !important; height: 100% !important;
+  padding: 0 !important; margin: 0 !important; gap: 0 !important;
+}
+${cls("DivVideoDetailContainer")} section[data-e2e="feed-video"] {
+  width: 100% !important; max-width: none !important; height: 100% !important;
+  border-radius: 0 !important;
+}
+${cls("DivVideoDetailContainer")} ${cls("SectionActionBarContainer")} {
+  position: absolute !important; right: 6px !important; bottom: 24px !important;
+  z-index: 5 !important;
+}
+${cls("DivVideoListTabBarWrapper")} {
+  position: static !important; width: 100% !important; max-width: none !important;
+  height: auto !important; padding: 8px 12px calc(72px + env(safe-area-inset-bottom)) !important;
+}
+${cls("DivVideoListTabBarWrapper")} ${cls("VideoDetailContentPanelSpacer")} { HIDE }
+
+/* ---- Video-Overlay (aus Profil/Suche geöffnet): Video oben, Infos + Kommentare darunter ----
+   Overlay (fixed) > [Videospalte mit browse-close, DivContentContainer] */
+div:has(> div > [data-e2e="browse-close"]) {
+  display: flex !important; flex-direction: column !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important;
+}
+div:has(> [data-e2e="browse-close"]) {
+  flex: none !important; width: 100% !important; max-width: none !important;
+  height: 74svh !important; overflow: hidden !important;
+}
+div:has(> div > [data-e2e="browse-close"]) > ${cls("DivContentContainer")} {
+  flex: none !important; width: 100% !important; max-width: none !important;
+  height: auto !important; min-height: 60svh !important;
+  padding-bottom: env(safe-area-inset-bottom) !important;
+}
+
+/* ---- Profil ---- */
+${cls("DivShareLayoutContentV2")} { padding: 12px 12px 0 !important; }
+${cls("CreatorPageHeader")} { flex-wrap: wrap !important; gap: 12px !important; height: auto !important; }
+[data-e2e="user-avatar"], [data-e2e="user-avatar"] ${cls("DivAvatarWrapper")},
+[data-e2e="user-avatar-surface"], [data-e2e="user-avatar-surface"] img {
+  width: 84px !important; height: 84px !important; min-width: 84px !important; flex: none !important;
+}
+${cls("CreatorPageHeaderShareContainer")} {
+  flex: 1 1 220px !important; min-width: 0 !important; margin: 0 !important; height: auto !important;
+}
+${cls("DivButtonPanelWrapper")}, ${cls("H3CountInfos")}, ${cls("DivUserIdentifierWrapper")} {
+  flex-wrap: wrap !important; gap: 6px 12px !important; height: auto !important;
+}
+${cls("DivFeedTabWrapper")} { flex-wrap: wrap !important; }
+${cls("DivVideoFeedTab")} { overflow-x: auto !important; max-width: 100% !important; }
+#user-post-sort-control { margin-left: 0 !important; }
+#user-post-item-list {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 2px !important;
+}
+#user-post-item-list > div { width: auto !important; min-width: 0 !important; }
+${cls("DivPlaylistContainer")} { overflow-x: auto !important; }
+
+/* ---- Suche ---- */
+${cls("DivSearchBodyContainer")}, ${cls("DivSearchContentBodyContainer")} {
+  padding: 0 8px !important; width: 100% !important; max-width: none !important;
+}
+#search-tabs { overflow-x: auto !important; top: 0 !important; }
+[data-e2e="search_top-item-list"], [data-e2e="search_video-item-list"],
+[data-e2e="challenge-item-list"], [data-e2e="music-item-list"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important;
+}
+`,
       gridLimit: `
 [data-e2e="search_top-item-list"] > div:nth-child(n+LIMIT1),
 [data-e2e="search_video-item-list"] > div:nth-child(n+LIMIT1),
@@ -208,6 +342,7 @@ ${css2.trim()}`);
     for (const f of st.activeFeatures) add(`nav:${f}`, c.navEntries[f]);
     if (sw.hideAppPrompts) add("appPrompts", c.appPrompts);
     if (sw.uiPolish) add("polish", c.polish);
+    if (sw.phoneLayout && st.desktopOnPhone) add("phoneLayout", c.phoneLayout);
     if (st.routeKind === "explore") {
       if (sw.blockExploreGrid) add("route:explore", c.route.explore);
     } else {
@@ -230,6 +365,14 @@ ${css2.trim()}`);
 /* leaving */
 ${LEAVING_CSS.trim()}`;
     return css;
+  }
+
+  // src/core/device.ts
+  function isMobileUserAgent(ua) {
+    return /\b(iPhone|iPod|Android|Mobile)\b/.test(ua);
+  }
+  function isDesktopSiteOnPhone(ua, maxTouchPoints, screenW, screenH) {
+    return /\bMacintosh\b/.test(ua) && maxTouchPoints > 1 && Math.min(screenW, screenH) < 600;
   }
 
   // src/core/route.ts
@@ -304,7 +447,9 @@ ${LEAVING_CSS.trim()}`;
   // src/core/messages.ts
   var STORAGE_KEYS = {
     settings: "settings",
-    state: "state"
+    state: "state",
+    /** Zuletzt gesehene TikTok-Ansicht: true = mobile Website, false = Desktop-Website. */
+    tiktokMobile: "tt:mobile"
   };
 
   // src/core/nav-watcher.ts
@@ -486,7 +631,8 @@ ${LEAVING_CSS.trim()}`;
       searchGridLimit: 24,
       username: "",
       hideAppPrompts: true,
-      uiPolish: true
+      uiPolish: true,
+      phoneLayout: true
     },
     general: {
       pauseWaitSeconds: 30,
@@ -545,7 +691,8 @@ ${LEAVING_CSS.trim()}`;
         uiPolish: s2.uiPolish,
         blockExploreGrid: s2.blockExploreGrid,
         hideHomeFeedVideos: s2.hideHomeFeedVideos,
-        hideSuggestedPosts: s2.hideSuggestedPosts
+        hideSuggestedPosts: s2.hideSuggestedPosts,
+        phoneLayout: false
       };
     }
     const s = settings.tiktok;
@@ -558,7 +705,8 @@ ${LEAVING_CSS.trim()}`;
       uiPolish: s.uiPolish,
       blockExploreGrid: false,
       hideHomeFeedVideos: false,
-      hideSuggestedPosts: false
+      hideSuggestedPosts: false,
+      phoneLayout: s.phoneLayout
     };
   }
 
@@ -595,6 +743,12 @@ ${LEAVING_CSS.trim()}`;
       (...a) => debug(...a)
     );
     const feedBlocked = (route) => !!route.feature && !paused() && featureEnabled(settings, route.feature);
+    const desktopOnPhone = isDesktopSiteOnPhone(
+      navigator.userAgent,
+      navigator.maxTouchPoints,
+      screen.width,
+      screen.height
+    );
     function pushCss() {
       if (!ready) return;
       const s = sw();
@@ -604,6 +758,7 @@ ${LEAVING_CSS.trim()}`;
         leaving,
         playerLock: playerLock && s.singleVideoLock && !paused(),
         activeFeatures,
+        desktopOnPhone,
         debug: settings.general.debugMode
       });
       if (css === lastCss) return;
@@ -798,4 +953,12 @@ ${LEAVING_CSS.trim()}`;
 
   // src/content/tiktok.ts
   runPlatform(tiktok);
+  if (window.top === window) {
+    const mobile = isMobileUserAgent(navigator.userAgent);
+    void browser.storage.local.get(STORAGE_KEYS.tiktokMobile).then((r) => {
+      if (r[STORAGE_KEYS.tiktokMobile] !== mobile) {
+        return browser.storage.local.set({ [STORAGE_KEYS.tiktokMobile]: mobile });
+      }
+    }).catch(() => void 0);
+  }
 })();

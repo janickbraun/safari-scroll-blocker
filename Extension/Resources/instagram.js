@@ -263,6 +263,7 @@ ${css2.trim()}`);
     for (const f of st.activeFeatures) add(`nav:${f}`, c.navEntries[f]);
     if (sw.hideAppPrompts) add("appPrompts", c.appPrompts);
     if (sw.uiPolish) add("polish", c.polish);
+    if (sw.phoneLayout && st.desktopOnPhone) add("phoneLayout", c.phoneLayout);
     if (st.routeKind === "explore") {
       if (sw.blockExploreGrid) add("route:explore", c.route.explore);
     } else {
@@ -285,6 +286,11 @@ ${css2.trim()}`);
 /* leaving */
 ${LEAVING_CSS.trim()}`;
     return css;
+  }
+
+  // src/core/device.ts
+  function isDesktopSiteOnPhone(ua, maxTouchPoints, screenW, screenH) {
+    return /\bMacintosh\b/.test(ua) && maxTouchPoints > 1 && Math.min(screenW, screenH) < 600;
   }
 
   // src/core/route.ts
@@ -359,7 +365,9 @@ ${LEAVING_CSS.trim()}`;
   // src/core/messages.ts
   var STORAGE_KEYS = {
     settings: "settings",
-    state: "state"
+    state: "state",
+    /** Zuletzt gesehene TikTok-Ansicht: true = mobile Website, false = Desktop-Website. */
+    tiktokMobile: "tt:mobile"
   };
 
   // src/core/nav-watcher.ts
@@ -541,7 +549,8 @@ ${LEAVING_CSS.trim()}`;
       searchGridLimit: 24,
       username: "",
       hideAppPrompts: true,
-      uiPolish: true
+      uiPolish: true,
+      phoneLayout: true
     },
     general: {
       pauseWaitSeconds: 30,
@@ -600,7 +609,8 @@ ${LEAVING_CSS.trim()}`;
         uiPolish: s2.uiPolish,
         blockExploreGrid: s2.blockExploreGrid,
         hideHomeFeedVideos: s2.hideHomeFeedVideos,
-        hideSuggestedPosts: s2.hideSuggestedPosts
+        hideSuggestedPosts: s2.hideSuggestedPosts,
+        phoneLayout: false
       };
     }
     const s = settings.tiktok;
@@ -613,7 +623,8 @@ ${LEAVING_CSS.trim()}`;
       uiPolish: s.uiPolish,
       blockExploreGrid: false,
       hideHomeFeedVideos: false,
-      hideSuggestedPosts: false
+      hideSuggestedPosts: false,
+      phoneLayout: s.phoneLayout
     };
   }
 
@@ -650,6 +661,12 @@ ${LEAVING_CSS.trim()}`;
       (...a) => debug(...a)
     );
     const feedBlocked = (route) => !!route.feature && !paused() && featureEnabled(settings, route.feature);
+    const desktopOnPhone = isDesktopSiteOnPhone(
+      navigator.userAgent,
+      navigator.maxTouchPoints,
+      screen.width,
+      screen.height
+    );
     function pushCss() {
       if (!ready) return;
       const s = sw();
@@ -659,6 +676,7 @@ ${LEAVING_CSS.trim()}`;
         leaving,
         playerLock: playerLock && s.singleVideoLock && !paused(),
         activeFeatures,
+        desktopOnPhone,
         debug: settings.general.debugMode
       });
       if (css === lastCss) return;

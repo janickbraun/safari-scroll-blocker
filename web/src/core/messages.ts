@@ -25,4 +25,6 @@ export interface PingReply {
 export const STORAGE_KEYS = {
   settings: 'settings',
   state: 'state',
+  /** Zuletzt gesehene TikTok-Ansicht: true = mobile Website, false = Desktop-Website. */
+  tiktokMobile: 'tt:mobile',
 } as const;

@@ -36,6 +36,7 @@ Danach `ScrollBlocker.xcodeproj` öffnen, iPhone auswählen und mit ⌘R starten
 2. Website-Zugriff für instagram.com und tiktok.com auf **Erlauben**
 3. Optional: in privaten Tabs erlauben
 4. Instagram/TikTok **nur in normalen Safari-Tabs** nutzen. In Web-Apps vom Home-Bildschirm laufen keine Erweiterungen.
+5. Empfohlen für TikTok: auf tiktok.com Seiten-Symbol links in der Adressleiste → „…“ → unter „Website-Einstellungen für tiktok.com“ **Desktop-Website anfordern**. Die mobile Website leitet Videos und Suchtreffer in die App; die Desktop-Website kann alles im Web, und die Erweiterung passt ihr Layout ans iPhone an.
 
 Während der Entwicklung: `npm run watch` baut die TS-Dateien bei jeder Änderung neu (statische Dateien in `web/static/` nur über `npm run build`). Danach in Xcode erneut ⌘R.
 
@@ -48,7 +49,7 @@ Das Projekt zielt auf iOS 26. Der Simulator „iPhone 16“ (iOS 18.6) braucht b
 ```bash
 xcodebuild -project ScrollBlocker.xcodeproj -scheme ScrollBlocker -sdk iphonesimulator -arch x86_64 \
   -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=18.0 CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
-xcrun simctl install "iPhone 16" build/Build/Products/Debug-iphonesimulator/ScrollBlocker.app
+xcrun simctl install <UDID von „iPhone 16“ aus `xcrun simctl list devices`> build/Build/Products/Debug-iphonesimulator/ScrollBlocker.app
 ```
 
 (`-arch x86_64` auf Intel-Macs, `arm64` auf Apple Silicon.) Danach im Simulator: Einstellungen → Apps → Safari → Erweiterungen → Scroll Blocker an, tiktok.com/instagram.com auf „Erlauben“. **Nicht im Simulator bei Instagram/TikTok einloggen** (neues „Gerät“ → Sicherheitsabfragen).
@@ -72,8 +73,9 @@ xcrun simctl install "iPhone 16" build/Build/Products/Debug-iphonesimulator/Scro
 | Wischen zum nächsten Video geht wieder | `playerLock` (Scroll-Container), sonst Debug-Log prüfen, ob `revert` kommt |
 | Neue URL-Form (z. B. `/:user/reel/:id`) wird nicht erkannt | `rules` + Test in `web/test/route.*.test.ts` |
 | Suchtreffer nicht begrenzt | `gridLimit` |
+| TikTok-Desktop-Website auf dem iPhone sieht kaputt aus | `phoneLayout` in `tiktok.config.ts` (Komponentennamen per `cls()`, siehe docs/recon-tiktok.md) |
 
-Vorgehen: Mit dem Web Inspector das Element finden. Dabei stabile Merkmale bevorzugen (`href`, `role`, `aria-*`, `data-e2e`), **keine** generierten Klassennamen. Dann die Config anpassen, `npm run check` ausführen, in Xcode neu installieren und das Ergebnis mit Datum in `docs/recon-*.md` eintragen.
+Vorgehen: Mit dem Web Inspector das Element finden. Dabei stabile Merkmale bevorzugen (`href`, `role`, `aria-*`, `data-e2e`), **keine** generierten Klassennamen. Einzige Ausnahme ist `phoneLayout`: Dort wird nur der lesbare Komponentenname am Ende einer Emotion-Klasse verwendet, nie der Hash. Dann die Config anpassen, `npm run check` ausführen, in Xcode neu installieren und das Ergebnis mit Datum in `docs/recon-*.md` eintragen.
 
 ## Tests
 

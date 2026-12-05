@@ -253,6 +253,8 @@ Wir brechen Navigationen nie per `navigate.preventDefault()` ab. Das würde URL 
 11. **Keine Änderung von Fingerprint-Merkmalen** (User-Agent, Viewport, Header).
 12. Ausnahme ist nur der **Debug-Modus**, der in der Standard-Konfiguration aus ist und nur zum Entwickeln eingeschaltet wird. Er darf ein Overlay und Umrisse einblenden.
 
+**Handy-Layout für die TikTok-Desktop-Website (seit 05.12.2026, auf Wunsch):** Reines Erweiterungs-Stylesheet (`phoneLayout`), eingespielt nur, wenn Safari auf dem iPhone die Desktop-Website lädt (Erkennung aus UA, `maxTouchPoints` und Bildschirmgröße, nur gelesen). Regeln 1–11 gelten unverändert: keine DOM-Änderung, kein Seitenkontext. Dass die Seite einen Mac-UA mit iPhone-Viewport sieht, ist Safaris eigenes Verhalten, nicht unseres (Regel 11). Weil die Desktop-Container kaum `data-e2e` haben, matchen die Selektoren den lesbaren Komponentennamen am Ende der Emotion-Klassen, nie den Hash.
+
 **Was bleibt (nicht vermeidbar, aber unspezifisch):**
 - Ausgeblendete Elemente (App-Prompts, Vorschläge, Raster ab Kachel 25) sind für die Seite „nie sichtbar geworden“. Das gleicht einem Nutzer, der nicht hinscrollt oder das Sheet sofort wegwischt.
 - Ein gesperrter Pfad wird kurz aufgerufen und sofort verlassen. Das gleicht einem schnellen Zurück.

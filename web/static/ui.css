@@ -77,3 +77,9 @@ body.start { padding: max(24px, env(safe-area-inset-top)) 20px 32px; max-width: 
   border-radius: 12px; margin-bottom: 10px; font-weight: 600;
 }
 .start nav a small { display: block; font-weight: 400; color: var(--muted); }
+
+.start .tip { margin-top: 24px; padding: 16px; border-radius: 14px; background: var(--card, rgba(127,127,127,.12)); }
+.start .tip h2 { font-size: 17px; margin: 0 0 6px; text-transform: none; letter-spacing: 0; color: inherit; }
+.start .tip p, .start .tip li { font-size: 15px; line-height: 1.4; }
+.start .tip ol { padding-left: 20px; margin: 8px 0; }
+.start .tip .hint { text-align: left; }

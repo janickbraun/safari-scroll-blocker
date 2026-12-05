@@ -36,10 +36,13 @@ Legende: ✅ bestanden · 🟡 teilweise/vorläufig · ❌ fehlgeschlagen · ⬜
 | 28 | beide | Privates Surfen | Wirkt, wenn dort aktiviert | ⬜ offen |  |  |
 | 29 | beide | Hard Reload auf Video-Seite nach DM-Öffnung | Kontext bleibt (`storage.session`), Einzelansicht | ⬜ offen |  |  |
 | 30 | beide | **Unauffälligkeits-Check** (siehe oben) auf Home, Video, Suche, DM | alle Punkte grün | ⬜ offen |  |  |
+| 31 | TT | Startseite: Suche (mobile Website) | Sucht Personen (`/search/user`), Treffer öffnen Profile im Web; Desktop-Tipp sichtbar | 🟡 teilweise | 05.12.2026 | Simulator, nicht eingeloggt |
+| 32 | TT | Desktop-Website anfordern → Profil, Video-Overlay | Untere Tab-Leiste, 3er-Raster; Video oben, Infos/Kommentare darunter | ✅ Simulator | 05.12.2026 | Nicht eingeloggt; Overlay-Wischen bleibt beim Profil |
+| 33 | TT | Desktop-Website: Video-Seite, Suche, Nachrichten | Video bildschirmfüllend, Aktionen rechts, kein Weiterwischen; Suche/Nachrichten bedienbar | ⬜ offen | 05.12.2026 | Ohne Login Login-Wand bzw. Serverfehler – auf dem iPhone mit Login prüfen |
 
 ## Bekannte Beobachtungen
 
 - **Klick-Schutz:** Taps auf „App öffnen“-Auslöser tun nichts. Wenn sich trotzdem die App oder der App Store öffnet: Debug-Modus an, im Web Inspector das angetippte Element ansehen und in `appTriggers` bzw. `core/app-guard.ts` ergänzen.
-- **TikTok-Suche auf der mobilen Website (nicht eingeloggt):** `/search?q=…` zeigt nur Vorschläge, keine Treffer. Das Absenden der Suche öffnet einen App-Link („Adresse ungültig“, wenn keine App installiert ist). Eingeloggt auf dem iPhone prüfen. Falls die Suche dort auch nicht geht: „Desktop-Website anfordern“ für tiktok.com testen.
+- **TikTok mobile Website:** Videos, Video-Suche und Hashtags leitet TikTok absichtlich in die App (Linker-Strategie, Kacheln ohne `href`). Ohne App landet man im App Store. Die Startseite sucht deshalb mobil nur nach Personen. Empfohlen: „Desktop-Website anfordern“ für tiktok.com – dann funktioniert fast alles im Web, und die Erweiterung passt das Layout ans iPhone an (Einstellung „Desktop-Website ans iPhone anpassen“).
 - **TikTok zeigt bei automatisiertem Zugriff Puzzle-CAPTCHAs.** Recon deshalb nur kurz und nie im Login-Konto automatisieren.
 - **Simulator:** Das Gerät „iPhone 16“ läuft mit iOS 18.6, das Projekt zielt auf iOS 26. Für den Simulator mit `IPHONEOS_DEPLOYMENT_TARGET=18.0` bauen (siehe README). Code verwendet nichts iOS-26-Spezifisches.

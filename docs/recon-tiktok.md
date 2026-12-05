@@ -67,6 +67,25 @@ Ergebnisse der Erkundung echter Seiten. Jede Zeile hat ein Prüfdatum; bei Websi
 - Am Ende des Profil-Rasters: „Genieße das vollständige App-Erlebnis“ + „TikTok öffnen“. Im Simulator: Dialog ausgeblendet, Tipp auf den Knopf am Rasterende wird verschluckt.
 - **Nicht eingeloggt** öffnen auch die Video-Kacheln eines Profils die App (`snssdk…`). Eingeloggt öffnen sie das Video im Web – deshalb nicht blockiert.
 
+## 05.12.2026 – Mobile Website lenkt in die App (Linker-Strategie)
+
+- Das SSR-HTML enthält `webapp.linker-strategy` mit Wrappern (`wrapper_video`, `wrapper_user`, `wrapper_search`, `wrapper_challenge`, …). Sie öffnen `snssdk1233://…` mit Fallback `https://www.tiktok.com/download-link/…` (App Store). Das ist serverseitig gewollt und per CSS nicht zu reparieren.
+- Video-Kacheln (Profil, Suche, Hashtag) haben **kein `href`**. Ein „direkt öffnen“-Umweg ist deshalb nicht möglich (getestet und wieder entfernt).
+- `/search?q=` zeigt mobil nur Vorschläge. `/search/user?q=` funktioniert, Nutzertreffer sind normale Links. Die Erweiterungs-Startseite sucht mobil deshalb nach Personen.
+- Weitere App-Dialoge: `#app-launch-skeleton` > `DivContainer` > [`DivMask` (Inline-Hintergrund), `.app-launch-dialog-polyfill`], Bottom-Sheets `div > [.tt-sheet__mask, .tt-sheet__container]`, auf Video-Seiten `.tux-base-dialog` mit `[data-e2e="launch-popup-open"]` bzw. `[data-e2e="returning-popup-open"]`.
+
+## 05.12.2026 – Desktop-Website auf dem iPhone (Safari „Desktop-Website anfordern“)
+
+- Safari schickt dann einen Mac-UA, rendert aber mit `width=device-width` auf 393 px. Erkennung in `core/device.ts`: Mac-UA + `maxTouchPoints > 1` + kürzere Bildschirmseite < 600.
+- Fast alles funktioniert im Web (Videos, Suche, Hashtags, Nachrichten), nur das Layout ist für Desktop gebaut. Einstellung `tiktok.phoneLayout` (Standard an) spielt `phoneLayout`-CSS ein.
+- DOM wird nur im Client gerendert. Container ohne `data-e2e` tragen Emotion-Klassen mit lesbarem Namen (`css-<hash>-DivSideNavContainer e…`). Wir matchen nur das Namens-Suffix (`cls()` in der Config), nie den Hash.
+- **Seitenleiste:** `DivSideNavPlaceholderContainer > DivSideNavContainer` > `DivFixedContentContainer` (Logo, `button[data-e2e=nav-search]`), `DivScrollingContentContainer > DivMainNavContainer` (`a[data-e2e=nav-*]` in `StyledTUXTooltip`-Wrappern, LIVE in `DivLiveNavWrapper`, `button[data-e2e=nav-more-menu]`), `SubMainNavContentContainer`, `SubMainNavFooterContainer`. → wird zur unteren Tab-Leiste.
+- **Video-Seite:** `#main-content-video_detail > DivVideoDetailContainer > DivContentContainer` > `DivLeftContainer > #column-list-container > article[data-e2e=recommend-list-item-container] > DivContentFlexLayout > [section[data-e2e=feed-video], SectionActionBarContainer]` und `DivVideoListTabBarWrapper` (Kommentare, „Creator*innen-Videos“). Rechts oben `#fixed-top-container > #top-right-action-bar`.
+- **Video-Overlay** (aus Profil geöffnet): fixes `div` ohne Klassennamen > [Videospalte mit `button[data-e2e=browse-close]`, `arrow-left/right`, `[data-e2e=browse-video]`; `DivContentContainer` mit Infos und Kommentaren]. → Video oben (74svh), Infos/Kommentare darunter scrollbar. Im Simulator bestätigt.
+- **Profil:** `#main-content-others_homepage > DivShareLayoutContentV2` > `CreatorPageHeader` (Avatar 172 px, `CreatorPageHeaderShareContainer`), `DivShareLayoutMain` (`DivFeedTabWrapper`, `#user-post-item-list` mit `[data-e2e=user-post-item]`). → 3-spaltiges Raster. Im Simulator bestätigt.
+- **Suche:** `main#grid-main > #main-content-general_search.DivSearchBodyContainer`. Ohne Login „Es ist etwas schiefgelaufen“ – mit Login auf dem iPhone prüfen.
+- Ohne Login blendet die Video-Seite beim Wischen/Antippen eine Login-Wand ein (normales TikTok-Verhalten, nicht bearbeitet).
+
 ## Offen (auf dem iPhone mit Web Inspector prüfen)
 
 - [ ] Mobile Markup der Video-Seite: gleicher `#column-list-container`?
@@ -75,3 +94,4 @@ Ergebnisse der Erkundung echter Seiten. Jede Zeile hat ein Prüfdatum; bei Websi
 - [ ] Mobile Video-Seite: Scroll-Container für `playerLock`, Wisch-URL (replace/push?)
 - [ ] Mobile Suche mit Login: Gibt es Treffer? Raster-Selektor für `gridLimit`
 - [ ] Kommt die Navigation API in der isolierten Welt an? (Debug-Modus: `[sb] init … navigationApi: true/false`)
+- [ ] Desktop-Website mit Login: Suche, `/messages`, Video-Seite (Kommentare erreichbar? Wischen gesperrt?), Lücken im Handy-Layout

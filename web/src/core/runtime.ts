@@ -12,6 +12,7 @@
 import type { PlatformConfig, Route } from '../platforms/types.ts';
 import { guardAppOpeners } from './app-guard.ts';
 import { buildCss } from './css.ts';
+import { isDesktopSiteOnPhone } from './device.ts';
 import { trackIntents } from './intent.ts';
 import type { HelloReply, PingReply, ToBackground, ToContent } from './messages.ts';
 import { STORAGE_KEYS } from './messages.ts';
@@ -70,6 +71,9 @@ export function runPlatform(config: PlatformConfig): void {
     !!route.feature && !paused() && featureEnabled(settings, route.feature);
 
   // ---------- Stylesheet ----------
+  const desktopOnPhone = isDesktopSiteOnPhone(
+    navigator.userAgent, navigator.maxTouchPoints, screen.width, screen.height,
+  );
   function pushCss(): void {
     if (!ready) return;
     const s = sw();
@@ -80,6 +84,7 @@ export function runPlatform(config: PlatformConfig): void {
       leaving,
       playerLock: playerLock && s.singleVideoLock && !paused(),
       activeFeatures,
+      desktopOnPhone,
       debug: settings.general.debugMode,
     });
     if (css === lastCss) return;

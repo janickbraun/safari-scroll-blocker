@@ -30,6 +30,8 @@ export interface TiktokSettings {
   username: string;
   hideAppPrompts: boolean;
   uiPolish: boolean;
+  /** Desktop-Website auf dem iPhone handytauglich anordnen. */
+  phoneLayout: boolean;
 }
 
 export interface GeneralSettings {
@@ -77,6 +79,7 @@ export const DEFAULT_SETTINGS: Settings = {
     username: '',
     hideAppPrompts: true,
     uiPolish: true,
+    phoneLayout: true,
   },
   general: {
     pauseWaitSeconds: 30,
@@ -158,6 +161,7 @@ export interface PlatformSwitches {
   blockExploreGrid: boolean;
   hideHomeFeedVideos: boolean;
   hideSuggestedPosts: boolean;
+  phoneLayout: boolean;
 }
 
 export function switchesFor(settings: Settings, id: PlatformId): PlatformSwitches {
@@ -173,6 +177,7 @@ export function switchesFor(settings: Settings, id: PlatformId): PlatformSwitche
       blockExploreGrid: s.blockExploreGrid,
       hideHomeFeedVideos: s.hideHomeFeedVideos,
       hideSuggestedPosts: s.hideSuggestedPosts,
+      phoneLayout: false,
     };
   }
   const s = settings.tiktok;
@@ -186,5 +191,6 @@ export function switchesFor(settings: Settings, id: PlatformId): PlatformSwitche
     blockExploreGrid: false,
     hideHomeFeedVideos: false,
     hideSuggestedPosts: false,
+    phoneLayout: s.phoneLayout,
   };
 }
