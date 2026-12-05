@@ -6,6 +6,11 @@
  * generierten Klassennamen – die bevorzugen wir.
  *
  * Status der Selektoren: siehe docs/recon-tiktok.md.
+ *
+ * Wichtig (Recon 05.12.2026): Eine Video-Seite /@user/video/<id> ist technisch
+ * ein Feed – #column-list-container mit scroll-snap und weiteren
+ * [data-e2e="recommend-list-item-container"]-Artikeln. Beim Wischen ersetzt
+ * TikTok die URL per replaceState (kein neuer History-Eintrag).
  */
 import type { PlatformConfig } from './types.ts';
 
@@ -23,6 +28,7 @@ export const tiktok: PlatformConfig = {
     { kind: 'feed_blocked', feature: 'tt_foryou', re: /^\/(?:foryou|for-you|fyp)?\/?$/ },
     { kind: 'feed_blocked', feature: 'tt_following', re: /^\/following\/?$/ },
     { kind: 'feed_blocked', feature: 'tt_explore', re: /^\/(?:explore|discover)\/?$/ },
+    { kind: 'feed_blocked', feature: 'tt_explore', re: /^\/shortdrama(?:\/|$)/ },
     { kind: 'feed_blocked', feature: 'tt_live', re: /^\/live(?:\/|$)/ },
     { kind: 'feed_blocked', feature: 'tt_live', re: new RegExp(`^/${USER}/live(?:/|$)`) },
     { kind: 'friends_feed', feature: 'tt_friends', re: /^\/friends\/?$/ },
@@ -39,8 +45,9 @@ export const tiktok: PlatformConfig = {
     { kind: 'dm_inbox', re: /^\/messages(?:\/|$)/ },
     { kind: 'notifications', re: /^\/(?:inbox|notifications|activity)(?:\/|$)/ },
 
-    // Profile
+    // Profile (/profile = eigenes Profil in der mobilen Ansicht, ohne Benutzernamen in der URL)
     { kind: 'profile', re: new RegExp(`^/${USER}/?$`), authorGroup: 1 },
+    { kind: 'profile', re: /^\/profile\/?$/ },
   ],
 
 
@@ -50,7 +57,10 @@ export const tiktok: PlatformConfig = {
     navEntries: {
       tt_foryou: `[data-e2e="nav-foryou"], a[href="/foryou"] { HIDE }`,
       tt_following: `[data-e2e="nav-following"], a[href="/following"] { HIDE }`,
-      tt_explore: `[data-e2e="nav-explore"], a[href="/explore"] { HIDE }`,
+      // „Home“ (home-icon) bleibt sichtbar: führt auf die erweiterungseigene Startseite.
+      tt_explore: `[data-e2e="nav-explore"], a[href="/explore"],
+[data-e2e="nav-short-drama"], a[href="/shortdrama"],
+a[data-e2e="discover-icon"], a[href="/discover"], a[href^="/discover?"] { HIDE }`,
       tt_live: `[data-e2e="nav-live"], a[href="/live"], a[href^="/live?"] { HIDE }`,
       tt_friends: `[data-e2e="nav-friends"], a[href="/friends"] { HIDE }`,
     },
@@ -60,7 +70,9 @@ a[href^="itms-apps:"], a[href^="itms-appss:"], a[href*="apps.apple.com"],
 a[href^="snssdk"], a[href^="tiktok:"], a[href*="onelink.me"], a[href*="app.link"],
 [data-e2e="open-app"], [data-e2e="open-app-button"], [data-e2e="launch-app"],
 [data-e2e="bottom-open-app"], [data-e2e="top-open-app"],
-[data-e2e="download-app"], [data-e2e="get-app"] { HIDE }
+[data-e2e="download-app"], [data-e2e="get-app"],
+[data-e2e="open-titok-icon"], [data-e2e="fyp-launch-popup"],
+[data-e2e="bottom-cta-container"] { HIDE }
 
 [role="dialog"]:has(a[href*="apps.apple.com"]),
 [role="dialog"]:has(a[href^="snssdk"]),
@@ -82,13 +94,7 @@ video, [data-e2e="feed-video"] { touch-action: manipulation; }
 input, textarea, [contenteditable="true"] { font-size: max(16px, 1em) !important; }
 `,
 
-    route: {
-      // Auf Video-Seiten: Empfehlungen unter/neben dem Video ausblenden.
-      video: `
-[data-e2e="recommend-list-item-container"], [data-e2e="related-video-list"],
-[data-e2e="video-recommend"], [data-e2e="more-videos"] { HIDE }
-`,
-    },
+    route: {},
 
     gridLimit: `
 [data-e2e="search_top-item-list"] > div:nth-child(n+LIMIT1),
@@ -97,10 +103,18 @@ input, textarea, [contenteditable="true"] { font-size: max(16px, 1em) !important
 [data-e2e="music-item-list"] > div:nth-child(n+LIMIT1) { HIDE }
 `,
 
+    // Einzelansicht: Liste nicht scrollbar, nur der erste Artikel (das geöffnete
+    // Video) bleibt sichtbar, Weiter-/Zurück-Pfeile weg.
     playerLock: `
-[data-e2e="feed-video-list"], [data-e2e="swiper"], div:has(> [data-e2e="recommend-list-item-container"]) {
-  overflow: hidden !important; overscroll-behavior: contain !important;
+#column-list-container, [data-e2e="feed-video-list"],
+div:has(> [data-e2e="recommend-list-item-container"]) {
+  overflow: hidden !important;
+  scroll-snap-type: none !important;
+  overscroll-behavior: contain !important;
 }
+[data-e2e="recommend-list-item-container"] ~ [data-e2e="recommend-list-item-container"],
+[data-e2e="feed-navigation-next"], [data-e2e="feed-navigation-prev"],
+[data-e2e="view-nav-arrow"] { HIDE }
 `,
   },
 };

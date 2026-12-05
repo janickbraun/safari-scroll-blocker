@@ -32,6 +32,16 @@ test('TikTok: Videos, Profile, Suche', () => {
   assert.equal(tt('/search/video?q=katze').kind, 'search_results');
   assert.equal(tt('/tag/katze').kind, 'tag');
   assert.equal(tt('/messages').kind, 'dm_inbox');
+  assert.equal(tt('/inbox?lang=de-DE').kind, 'notifications');
+  assert.equal(tt('/profile?lang=de-DE').kind, 'profile');
+  assert.equal(tt('/discover?lang=de-DE').feature, 'tt_explore');
   assert.equal(tt('/login').kind, 'never_touch');
   assert.equal(tt('/login/phone-or-email').kind, 'never_touch');
+});
+
+test('TikTok: Kurzdramen und numerische Autoren-IDs', () => {
+  assert.equal(tt('/shortdrama').kind, 'feed_blocked');
+  const v = tt('/@7102003020153717765/video/7713656973106908418');
+  assert.equal(v.kind, 'video');
+  assert.equal(v.author, '7102003020153717765');
 });

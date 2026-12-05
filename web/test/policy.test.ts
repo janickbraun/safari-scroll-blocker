@@ -144,6 +144,16 @@ test('TikTok: Profil-Wischen über Autor in der URL', () => {
   assert.deepEqual(r, ['allow:not-media', 'allow:enter:profile', 'allow:profile-swipe', 'revert:profile-swipe-foreign:b']);
 });
 
+test('TikTok: eigenes Profil (/profile, mobil) – Autor aus dem ersten Video', () => {
+  const r = run(tiktok, TT, [
+    { path: '/profile', first: true },
+    { path: '/@me/video/7300000000000000001', tap: true },
+    { path: '/@me/video/7300000000000000002' },
+    { path: '/@x/video/7300000000000000003' },
+  ]);
+  assert.deepEqual(r, ['allow:not-media', 'allow:enter:profile', 'allow:profile-swipe', 'revert:profile-swipe-foreign:x']);
+});
+
 test('TikTok: Freunde-Feed erlaubt Wischen', () => {
   const r = run(tiktok, TT, [
     { path: '/friends', first: true },

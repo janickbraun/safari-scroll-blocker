@@ -1,0 +1,44 @@
+# Testmatrix
+
+Manuelle Tests auf dem Gerät (Fälle aus PLAN.md, Abschnitt 6). Nach jedem Website-Update oder Release erneut durchgehen und Datum/Status eintragen.
+
+Legende: ✅ bestanden · 🟡 teilweise/vorläufig · ❌ fehlgeschlagen · ⬜ offen
+
+| # | Plattform | Fall | Erwartung | Status | Geprüft | Notiz |
+|---|---|---|---|---|---|---|
+| 1 | IG | Reels-Tab antippen | Tab unsichtbar. Bei erzwungenem Aufruf über die URL → Startseite, kein Video hörbar | ⬜ offen |  |  |
+| 2 | IG | `instagram.com/reels/` direkt eingeben | Umleitung auf `/` ohne sichtbaren Feed | ⬜ offen | 05.12.2026 | Ohne Login nur Cookie-Dialog + Login-Wand – braucht Login auf dem iPhone |
+| 3 | IG | Lupe / Explore | Nur das Suchfeld, kein Raster | ⬜ offen |  |  |
+| 4 | IG | Reel aus DM öffnen | Spielt vollständig, Ton, Kommentare und Like gehen | ⬜ offen |  |  |
+| 5 | IG | …dann nach oben wischen | Kein nächstes Video. Bei Versuch springt es auf das Reel zurück | ⬜ offen |  |  |
+| 6 | IG | …dann Zurück | Im Chat-Thread | ⬜ offen |  |  |
+| 7 | IG | Post-Link (Foto) aus DM | Normal sichtbar | ⬜ offen |  |  |
+| 8 | IG | Profil → Reels-Tab → Reel → wischen | **Wischen durch die Reels dieses Profils möglich**, Zurück führt zum Profil | ⬜ offen |  |  |
+| 9 | IG | …beim Wischen bis zu einem Reel eines *anderen* Accounts (falls IG das anbietet) | gesperrt | ⬜ offen |  |  |
+| 10 | IG | Keyword-Suche → Raster | Nach 24 Kacheln Ende, Video aus Treffer als Einzelansicht | ⬜ offen |  |  |
+| 11 | IG | Reel-Link aus WhatsApp/iMessage | Einzelansicht, kein Weiterwischen (mit installierter App: öffnet die App, siehe Tipp) | ⬜ offen |  |  |
+| 12 | IG | Home-Feed scrollen | Keine „Vorgeschlagen“-Blöcke, nach „Neuester Stand“ ist Schluss | ⬜ offen |  |  |
+| 13 | IG | Einstellung „Home-Videos ausblenden“ an/aus | Video-Beiträge weg bzw. normal | ⬜ offen |  |  |
+| 14 | IG | Stories ansehen, antworten, Story aus DM | Unverändert, automatisches Weiterspringen geht | ⬜ offen |  |  |
+| 15 | IG | DMs schreiben, Medien senden, Benachrichtigungen | Unverändert | ⬜ offen |  |  |
+| 16 | IG | Ausloggen, einloggen, 2FA, Checkpoint | Erweiterung inaktiv (`never_touch`) | ⬜ offen |  |  |
+| 17 | TT | `tiktok.com` öffnen | Erweiterungs-Startseite statt Für-dich | ✅ Simulator | 05.12.2026 | iPhone 16 Sim (iOS 18.6), nicht eingeloggt: `/` und Tipp auf „Home“ (SPA) → Startseite |
+| 18 | TT | „Folge ich“, Explore, LIVE | Gesperrt | 🟡 teilweise | 05.12.2026 | Mobil: „Entdecken“ ausgeblendet, `/explore` leitet dort auf `/foryou` um → Startseite. Eingeloggt prüfen |
+| 19 | TT | „Freunde“ | Erreichbar, Wischen möglich | ⬜ offen |  |  |
+| 20 | TT | `vm.tiktok.com/…`-Link aus iMessage | Einzelvideo, kein Weiterwischen, keine „Mehr Videos“-Leiste | ⬜ offen |  |  |
+| 21 | TT | Suche → Video | Einzelansicht, Zurück führt zur Suche | ⬜ offen |  |  |
+| 22 | TT | Profil → Video → wischen | Wischen durch die Videos dieses Profils möglich | ⬜ offen |  |  |
+| 23 | TT | App-Prompt-Sheets und -Pills | Unsichtbar, Seite bleibt scrollbar | 🟡 teilweise | 05.12.2026 | Mobil: „+“ (open-titok-icon) ausgeblendet. `fyp-launch-popup`/`bottom-cta-container` ergänzt, Wirkung eingeloggt prüfen |
+| 24 | TT | Kein Auto-Zoom in Suche und Kommentarfeld | — | ⬜ offen |  |  |
+| 25 | TT | `/messages` (normal und als Desktop-Website) | Dokumentieren, was geht | ⬜ offen |  |  |
+| 26 | beide | Pause 5 min → Feed erreichbar → Ablauf | Nach Ablauf automatisch verlassen | ⬜ offen |  |  |
+| 27 | beide | Einstellung im Popup ändern bei offenem Tab | Wirkt ohne Reload | ⬜ offen |  |  |
+| 28 | beide | Privates Surfen | Wirkt, wenn dort aktiviert | ⬜ offen |  |  |
+| 29 | beide | Hard Reload auf Video-Seite nach DM-Öffnung | Kontext bleibt (`storage.session`), Einzelansicht | ⬜ offen |  |  |
+| 30 | beide | **Unauffälligkeits-Check** (siehe oben) auf Home, Video, Suche, DM | alle Punkte grün | ⬜ offen |  |  |
+
+## Bekannte Beobachtungen
+
+- **TikTok-Suche auf der mobilen Website (nicht eingeloggt):** `/search?q=…` zeigt nur Vorschläge, keine Treffer. Das Absenden der Suche öffnet einen App-Link („Adresse ungültig“, wenn keine App installiert ist). Eingeloggt auf dem iPhone prüfen. Falls die Suche dort auch nicht geht: „Desktop-Website anfordern“ für tiktok.com testen.
+- **TikTok zeigt bei automatisiertem Zugriff Puzzle-CAPTCHAs.** Recon deshalb nur kurz und nie im Login-Konto automatisieren.
+- **Simulator:** Das Gerät „iPhone 16“ läuft mit iOS 18.6, das Projekt zielt auf iOS 26. Für den Simulator mit `IPHONEOS_DEPLOYMENT_TARGET=18.0` bauen (siehe README). Code verwendet nichts iOS-26-Spezifisches.

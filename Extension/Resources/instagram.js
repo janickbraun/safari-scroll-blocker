@@ -370,7 +370,8 @@ ${LEAVING_CSS.trim()}`;
       origin,
       allowedId: next.mediaId ?? null,
       allowedUrl: nextUrl,
-      allowedAuthor: origin === "profile" ? prev?.author ?? null : null,
+      // Eigenes Profil (/profile) hat keinen Namen in der URL → Autor des ersten Videos.
+      allowedAuthor: origin === "profile" ? prev?.author ?? next.author ?? null : null,
       originUrl: prevUrl
     };
   }
