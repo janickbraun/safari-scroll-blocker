@@ -28,7 +28,7 @@ Legende: ✅ bestanden · 🟡 teilweise/vorläufig · ❌ fehlgeschlagen · ⬜
 | 20 | TT | `vm.tiktok.com/…`-Link aus iMessage | Einzelvideo, kein Weiterwischen, keine „Mehr Videos“-Leiste | ⬜ offen |  |  |
 | 21 | TT | Suche → Video | Einzelansicht, Zurück führt zur Suche | ⬜ offen |  |  |
 | 22 | TT | Profil → Video → wischen | Wischen durch die Videos dieses Profils möglich | ⬜ offen |  |  |
-| 23 | TT | App-Prompt-Sheets und -Pills | Unsichtbar, Seite bleibt scrollbar | 🟡 teilweise | 05.12.2026 | Mobil: „+“ (open-titok-icon) ausgeblendet. `fyp-launch-popup`/`bottom-cta-container` ergänzt, Wirkung eingeloggt prüfen |
+| 23 | TT | App-Prompt-Sheets und -Pills | Unsichtbar, Seite bleibt scrollbar | 🟡 teilweise | 05.12.2026 | Simulator (nicht eingeloggt): App-Dialog auf Profilen weg, Seite scrollbar; Taps auf „TikTok öffnen“ verschluckt. Eingeloggt auf dem iPhone gegenprüfen |
 | 24 | TT | Kein Auto-Zoom in Suche und Kommentarfeld | — | ⬜ offen |  |  |
 | 25 | TT | `/messages` (normal und als Desktop-Website) | Dokumentieren, was geht | ⬜ offen |  |  |
 | 26 | beide | Pause 5 min → Feed erreichbar → Ablauf | Nach Ablauf automatisch verlassen | ⬜ offen |  |  |
@@ -39,6 +39,7 @@ Legende: ✅ bestanden · 🟡 teilweise/vorläufig · ❌ fehlgeschlagen · ⬜
 
 ## Bekannte Beobachtungen
 
+- **Klick-Schutz:** Taps auf „App öffnen“-Auslöser tun nichts. Wenn sich trotzdem die App oder der App Store öffnet: Debug-Modus an, im Web Inspector das angetippte Element ansehen und in `appTriggers` bzw. `core/app-guard.ts` ergänzen.
 - **TikTok-Suche auf der mobilen Website (nicht eingeloggt):** `/search?q=…` zeigt nur Vorschläge, keine Treffer. Das Absenden der Suche öffnet einen App-Link („Adresse ungültig“, wenn keine App installiert ist). Eingeloggt auf dem iPhone prüfen. Falls die Suche dort auch nicht geht: „Desktop-Website anfordern“ für tiktok.com testen.
 - **TikTok zeigt bei automatisiertem Zugriff Puzzle-CAPTCHAs.** Recon deshalb nur kurz und nie im Login-Konto automatisieren.
 - **Simulator:** Das Gerät „iPhone 16“ läuft mit iOS 18.6, das Projekt zielt auf iOS 26. Für den Simulator mit `IPHONEOS_DEPLOYMENT_TARGET=18.0` bauen (siehe README). Code verwendet nichts iOS-26-Spezifisches.

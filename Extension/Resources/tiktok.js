@@ -29,6 +29,17 @@
       { kind: "profile", re: new RegExp(`^/${USER}/?$`), authorGroup: 1 },
       { kind: "profile", re: /^\/profile\/?$/ }
     ],
+    // Mobile Knöpfe, die per JavaScript die App öffnen (Recon 05.12.2026).
+    appTriggers: [
+      '[data-e2e="open-titok-icon"]',
+      '[data-e2e="fyp-launch-popup-confirm"]',
+      '[data-e2e="bottom-cta-confirm-btn"]',
+      '[data-e2e="open-app"]',
+      '[data-e2e="open-app-button"]',
+      '[data-e2e="launch-app"]',
+      '[data-e2e="bottom-open-app"]',
+      '[data-e2e="top-open-app"]'
+    ].join(", "),
     css: {
       base: "",
       navEntries: {
@@ -42,8 +53,12 @@ a[data-e2e="discover-icon"], a[href="/discover"], a[href^="/discover?"] { HIDE }
         tt_friends: `[data-e2e="nav-friends"], a[href="/friends"] { HIDE }`
       },
       appPrompts: `
-a[href^="itms-apps:"], a[href^="itms-appss:"], a[href*="apps.apple.com"],
-a[href^="snssdk"], a[href^="tiktok:"], a[href*="onelink.me"], a[href*="app.link"],
+a[href^="itms-apps:"], a[href^="itms-appss:"], a[href^="itms:"], a[href*="apps.apple.com"],
+a[href*="itunes.apple.com"], a[href^="intent:"],
+a[href^="snssdk"], a[href^="tiktok:"], a[href^="musically:"], a[href^="aweme:"],
+a[href*="onelink.me"], a[href*="app.link"], a[href*="bnc.lt"], a[href*="adj.st"],
+a[href*="app.adjust.com"], a[href^="/download"], a[href*="tiktok.com/download"],
+a[href*="tiktokv.com/redirect"], a[href*="/download-link/"],
 [data-e2e="open-app"], [data-e2e="open-app-button"], [data-e2e="launch-app"],
 [data-e2e="bottom-open-app"], [data-e2e="top-open-app"],
 [data-e2e="download-app"], [data-e2e="get-app"],
@@ -53,6 +68,12 @@ a[href^="snssdk"], a[href^="tiktok:"], a[href*="onelink.me"], a[href*="app.link"
 [role="dialog"]:has(a[href*="apps.apple.com"]),
 [role="dialog"]:has(a[href^="snssdk"]),
 [role="dialog"]:has([data-e2e="open-app"]) { HIDE }
+
+/* „TikTok ist bei TikTok – TikTok öffnen / Jetzt nicht“ (mobil, Recon 05.12.2026):
+   Overlay > .app-launch-dialog-polyfill > … > [data-e2e="bottom-cta-container"] */
+.app-launch-dialog-polyfill,
+div:has(> .app-launch-dialog-polyfill),
+div:has(> div > a[href*="tiktokv.com/redirect"]) { HIDE }
 
 html:has([role="dialog"] a[href*="apps.apple.com"]) body,
 html:has([role="dialog"] [data-e2e="open-app"]) body {
@@ -90,6 +111,81 @@ div:has(> [data-e2e="recommend-list-item-container"]) {
 `
     }
   };
+
+  // src/core/app-guard.ts
+  var APP_HREF_RE = new RegExp(
+    [
+      // App-Schemata
+      "^(?:itms|itms-apps|itms-appss|itms-services|instagram|instagram-stories|snssdk\\d*|tiktok|musically|aweme|intent|fb|fb-messenger|fbapi)\\s*:",
+      // App Store
+      "^(?:https?:)?//(?:apps|itunes)\\.apple\\.com/",
+      // Deep-Link-/Attributionsdienste
+      "^(?:https?:)?//[^/]*(?:onelink\\.me|app\\.link|bnc\\.lt|adj\\.st|app\\.adjust\\.com|smart\\.link|page\\.link|go\\.link)(?:/|$)",
+      // TikTok-Weiterleitung in die App: https://app-va.tiktokv.com/redirect/?redirect_url=snssdk…
+      "^(?:https?:)?//[^/]*tiktokv\\.com/redirect",
+      "^(?:https?://(?:www\\.)?tiktok\\.com)?/download-link/",
+      // Download-Seiten der Plattformen (leiten in den App Store weiter)
+      "^(?:https?://(?:www\\.)?(?:instagram|tiktok)\\.com)?/download(?:/|\\?|$)"
+    ].join("|"),
+    "i"
+  );
+  var APP_LABEL_RE = new RegExp(
+    "^(?:" + [
+      "(?:in der |in |zur )?app (?:öffnen|holen|laden|herunterladen|installieren|nutzen|verwenden|ansehen|anschauen|wechseln)",
+      "öffne (?:die )?app",
+      "(?:weiter|fortfahren|weiterschauen|ansehen|anschauen) in der app",
+      "in der app (?:weiter|weiterschauen|fortfahren|ansehen|anschauen|öffnen)",
+      "(?:instagram|tiktok)(?:[ -]app)? (?:öffnen|holen|herunterladen|laden)",
+      "zur app",
+      "jetzt (?:herunterladen|installieren)",
+      "open(?: in)?(?: the)?(?: instagram| tiktok)? app",
+      "open (?:instagram|tiktok)",
+      "(?:get|download|install|use|try)(?: the)?(?: instagram| tiktok)? app",
+      "(?:switch to|continue in|watch in|view in|keep watching in)(?: the)? app"
+    ].join("|") + ")$",
+    "i"
+  );
+  var INTERACTIVE = 'a[href], button, [role="button"], [role="link"]';
+  var MAX_LABEL_LEN = 40;
+  function normalizeLabel(text) {
+    return text.replace(/\s+/g, " ").replace(/[„“”"'’!.…:>›→]+/g, "").trim().toLowerCase();
+  }
+  function isAppOpener(href, label) {
+    if (href && APP_HREF_RE.test(href.trim())) return true;
+    if (label) {
+      const l = normalizeLabel(label);
+      if (l && l.length <= MAX_LABEL_LEN && APP_LABEL_RE.test(l)) return true;
+    }
+    return false;
+  }
+  function findOpener(target, extraSelector) {
+    if (!(target instanceof Element)) return null;
+    if (extraSelector) {
+      try {
+        const hit = target.closest(extraSelector);
+        if (hit) return hit;
+      } catch {
+      }
+    }
+    const el = target.closest(INTERACTIVE);
+    if (!el) return null;
+    const href = el.getAttribute("href");
+    const label = (el.textContent?.length ?? 0) <= MAX_LABEL_LEN * 2 ? (el.textContent ?? "") || el.getAttribute("aria-label") : el.getAttribute("aria-label");
+    return isAppOpener(href, label) ? el : null;
+  }
+  function guardAppOpeners(config, isActive, log) {
+    const handler = (ev) => {
+      if (!isActive()) return;
+      const el = findOpener(ev.target, config.appTriggers);
+      if (!el) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (ev.type === "click") log("app-opener blocked", el.getAttribute("href") ?? normalizeLabel(el.textContent ?? ""));
+    };
+    for (const type of ["click", "auxclick", "touchend", "pointerup", "mouseup"]) {
+      window.addEventListener(type, handler, { capture: true, passive: false });
+    }
+  }
 
   // src/core/css.ts
   var HIDE_REAL = "display: none !important;";
@@ -493,6 +589,11 @@ ${LEAVING_CSS.trim()}`;
     };
     const sw = () => switchesFor(settings, config.id);
     const paused = () => isPaused(state, Date.now());
+    guardAppOpeners(
+      config,
+      () => sw().enabled && sw().hideAppPrompts && currentRoute.kind !== "never_touch",
+      (...a) => debug(...a)
+    );
     const feedBlocked = (route) => !!route.feature && !paused() && featureEnabled(settings, route.feature);
     function pushCss() {
       if (!ready) return;

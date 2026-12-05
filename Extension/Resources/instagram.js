@@ -83,10 +83,12 @@ a[href="/reels/"], a[href="/reels"] { HIDE }
       },
       appPrompts: `
 /* Links/Buttons, die in die App oder den App Store führen */
-a[href^="itms-apps:"], a[href^="itms-appss:"], a[href*="apps.apple.com"],
-a[href^="instagram:"], a[href*="itunes.apple.com"],
-a[href*="/download/?"], a[href^="https://www.instagram.com/download"],
-a[href*="app.link"], a[href*="onelink.me"] { HIDE }
+a[href^="itms-apps:"], a[href^="itms-appss:"], a[href^="itms:"], a[href*="apps.apple.com"],
+a[href^="instagram:"], a[href^="instagram-stories:"], a[href^="fb:"], a[href^="intent:"],
+a[href*="itunes.apple.com"],
+a[href*="/download/?"], a[href^="https://www.instagram.com/download"], a[href^="/download"],
+a[href*="app.link"], a[href*="onelink.me"], a[href*="bnc.lt"], a[href*="adj.st"],
+a[href*="app.adjust.com"], a[href*="page.link"] { HIDE }
 
 /* Dialoge/Sheets, deren Zweck "App öffnen" ist */
 [role="dialog"]:has(a[href*="apps.apple.com"]),
@@ -164,6 +166,81 @@ main div:has(> h2, > div > h2):has(+ article) ~ article { HIDE }
       return null;
     }
   };
+
+  // src/core/app-guard.ts
+  var APP_HREF_RE = new RegExp(
+    [
+      // App-Schemata
+      "^(?:itms|itms-apps|itms-appss|itms-services|instagram|instagram-stories|snssdk\\d*|tiktok|musically|aweme|intent|fb|fb-messenger|fbapi)\\s*:",
+      // App Store
+      "^(?:https?:)?//(?:apps|itunes)\\.apple\\.com/",
+      // Deep-Link-/Attributionsdienste
+      "^(?:https?:)?//[^/]*(?:onelink\\.me|app\\.link|bnc\\.lt|adj\\.st|app\\.adjust\\.com|smart\\.link|page\\.link|go\\.link)(?:/|$)",
+      // TikTok-Weiterleitung in die App: https://app-va.tiktokv.com/redirect/?redirect_url=snssdk…
+      "^(?:https?:)?//[^/]*tiktokv\\.com/redirect",
+      "^(?:https?://(?:www\\.)?tiktok\\.com)?/download-link/",
+      // Download-Seiten der Plattformen (leiten in den App Store weiter)
+      "^(?:https?://(?:www\\.)?(?:instagram|tiktok)\\.com)?/download(?:/|\\?|$)"
+    ].join("|"),
+    "i"
+  );
+  var APP_LABEL_RE = new RegExp(
+    "^(?:" + [
+      "(?:in der |in |zur )?app (?:öffnen|holen|laden|herunterladen|installieren|nutzen|verwenden|ansehen|anschauen|wechseln)",
+      "öffne (?:die )?app",
+      "(?:weiter|fortfahren|weiterschauen|ansehen|anschauen) in der app",
+      "in der app (?:weiter|weiterschauen|fortfahren|ansehen|anschauen|öffnen)",
+      "(?:instagram|tiktok)(?:[ -]app)? (?:öffnen|holen|herunterladen|laden)",
+      "zur app",
+      "jetzt (?:herunterladen|installieren)",
+      "open(?: in)?(?: the)?(?: instagram| tiktok)? app",
+      "open (?:instagram|tiktok)",
+      "(?:get|download|install|use|try)(?: the)?(?: instagram| tiktok)? app",
+      "(?:switch to|continue in|watch in|view in|keep watching in)(?: the)? app"
+    ].join("|") + ")$",
+    "i"
+  );
+  var INTERACTIVE = 'a[href], button, [role="button"], [role="link"]';
+  var MAX_LABEL_LEN = 40;
+  function normalizeLabel(text) {
+    return text.replace(/\s+/g, " ").replace(/[„“”"'’!.…:>›→]+/g, "").trim().toLowerCase();
+  }
+  function isAppOpener(href, label) {
+    if (href && APP_HREF_RE.test(href.trim())) return true;
+    if (label) {
+      const l = normalizeLabel(label);
+      if (l && l.length <= MAX_LABEL_LEN && APP_LABEL_RE.test(l)) return true;
+    }
+    return false;
+  }
+  function findOpener(target, extraSelector) {
+    if (!(target instanceof Element)) return null;
+    if (extraSelector) {
+      try {
+        const hit = target.closest(extraSelector);
+        if (hit) return hit;
+      } catch {
+      }
+    }
+    const el = target.closest(INTERACTIVE);
+    if (!el) return null;
+    const href = el.getAttribute("href");
+    const label = (el.textContent?.length ?? 0) <= MAX_LABEL_LEN * 2 ? (el.textContent ?? "") || el.getAttribute("aria-label") : el.getAttribute("aria-label");
+    return isAppOpener(href, label) ? el : null;
+  }
+  function guardAppOpeners(config, isActive, log) {
+    const handler = (ev) => {
+      if (!isActive()) return;
+      const el = findOpener(ev.target, config.appTriggers);
+      if (!el) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (ev.type === "click") log("app-opener blocked", el.getAttribute("href") ?? normalizeLabel(el.textContent ?? ""));
+    };
+    for (const type of ["click", "auxclick", "touchend", "pointerup", "mouseup"]) {
+      window.addEventListener(type, handler, { capture: true, passive: false });
+    }
+  }
 
   // src/core/css.ts
   var HIDE_REAL = "display: none !important;";
@@ -567,6 +644,11 @@ ${LEAVING_CSS.trim()}`;
     };
     const sw = () => switchesFor(settings, config.id);
     const paused = () => isPaused(state, Date.now());
+    guardAppOpeners(
+      config,
+      () => sw().enabled && sw().hideAppPrompts && currentRoute.kind !== "never_touch",
+      (...a) => debug(...a)
+    );
     const feedBlocked = (route) => !!route.feature && !paused() && featureEnabled(settings, route.feature);
     function pushCss() {
       if (!ready) return;

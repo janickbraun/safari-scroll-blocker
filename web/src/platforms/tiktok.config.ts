@@ -51,6 +51,15 @@ export const tiktok: PlatformConfig = {
   ],
 
 
+  // Mobile Knöpfe, die per JavaScript die App öffnen (Recon 05.12.2026).
+  appTriggers: [
+    '[data-e2e="open-titok-icon"]',
+    '[data-e2e="fyp-launch-popup-confirm"]',
+    '[data-e2e="bottom-cta-confirm-btn"]',
+    '[data-e2e="open-app"]', '[data-e2e="open-app-button"]', '[data-e2e="launch-app"]',
+    '[data-e2e="bottom-open-app"]', '[data-e2e="top-open-app"]',
+  ].join(', '),
+
   css: {
     base: '',
 
@@ -66,8 +75,12 @@ a[data-e2e="discover-icon"], a[href="/discover"], a[href^="/discover?"] { HIDE }
     },
 
     appPrompts: `
-a[href^="itms-apps:"], a[href^="itms-appss:"], a[href*="apps.apple.com"],
-a[href^="snssdk"], a[href^="tiktok:"], a[href*="onelink.me"], a[href*="app.link"],
+a[href^="itms-apps:"], a[href^="itms-appss:"], a[href^="itms:"], a[href*="apps.apple.com"],
+a[href*="itunes.apple.com"], a[href^="intent:"],
+a[href^="snssdk"], a[href^="tiktok:"], a[href^="musically:"], a[href^="aweme:"],
+a[href*="onelink.me"], a[href*="app.link"], a[href*="bnc.lt"], a[href*="adj.st"],
+a[href*="app.adjust.com"], a[href^="/download"], a[href*="tiktok.com/download"],
+a[href*="tiktokv.com/redirect"], a[href*="/download-link/"],
 [data-e2e="open-app"], [data-e2e="open-app-button"], [data-e2e="launch-app"],
 [data-e2e="bottom-open-app"], [data-e2e="top-open-app"],
 [data-e2e="download-app"], [data-e2e="get-app"],
@@ -77,6 +90,12 @@ a[href^="snssdk"], a[href^="tiktok:"], a[href*="onelink.me"], a[href*="app.link"
 [role="dialog"]:has(a[href*="apps.apple.com"]),
 [role="dialog"]:has(a[href^="snssdk"]),
 [role="dialog"]:has([data-e2e="open-app"]) { HIDE }
+
+/* „TikTok ist bei TikTok – TikTok öffnen / Jetzt nicht“ (mobil, Recon 05.12.2026):
+   Overlay > .app-launch-dialog-polyfill > … > [data-e2e="bottom-cta-container"] */
+.app-launch-dialog-polyfill,
+div:has(> .app-launch-dialog-polyfill),
+div:has(> div > a[href*="tiktokv.com/redirect"]) { HIDE }
 
 html:has([role="dialog"] a[href*="apps.apple.com"]) body,
 html:has([role="dialog"] [data-e2e="open-app"]) body {

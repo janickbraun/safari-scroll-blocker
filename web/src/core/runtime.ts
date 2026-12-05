@@ -7,8 +7,10 @@
  * Unauffälligkeit (PLAN.md 3.4): Dieses Skript schreibt NICHTS in das DOM,
  * in Web-Storage oder in globale Variablen der Seite. Es liest URL und DOM,
  * hört passiv auf Klicks und navigiert nur so, wie es auch ein Mensch täte.
+ * Einzige Ausnahme: Taps auf „App öffnen“-Auslöser werden verschluckt (app-guard.ts).
  */
 import type { PlatformConfig, Route } from '../platforms/types.ts';
+import { guardAppOpeners } from './app-guard.ts';
 import { buildCss } from './css.ts';
 import { trackIntents } from './intent.ts';
 import type { HelloReply, PingReply, ToBackground, ToContent } from './messages.ts';
@@ -56,6 +58,14 @@ export function runPlatform(config: PlatformConfig): void {
 
   const sw = () => switchesFor(settings, config.id);
   const paused = () => isPaused(state, Date.now());
+
+  // Versehentliches Öffnen der App / des App Stores verhindern. Gilt auch während
+  // einer Pause (die hebt nur Feed-Sperren auf). Vor init() greifen die Standardwerte.
+  guardAppOpeners(
+    config,
+    () => sw().enabled && sw().hideAppPrompts && currentRoute.kind !== 'never_touch',
+    (...a) => debug(...a),
+  );
   const feedBlocked = (route: Route) =>
     !!route.feature && !paused() && featureEnabled(settings, route.feature);
 

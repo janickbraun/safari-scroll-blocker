@@ -67,7 +67,8 @@ xcrun simctl install "iPhone 16" build/Build/Products/Debug-iphonesimulator/Scro
 | Symptom | Wo anpassen |
 |---|---|
 | Reels-/Feed-Tab wieder sichtbar | `navEntries` in der jeweiligen `*.config.ts` |
-| „App öffnen“-Banner taucht wieder auf | `appPrompts` |
+| „App öffnen“-Banner taucht wieder auf | `appPrompts` (ausblenden) |
+| Tipp öffnet trotzdem App/App Store | `appTriggers` in der Config bzw. Muster in `core/app-guard.ts` (Debug-Log: `app-opener blocked`) |
 | Wischen zum nächsten Video geht wieder | `playerLock` (Scroll-Container), sonst Debug-Log prüfen, ob `revert` kommt |
 | Neue URL-Form (z. B. `/:user/reel/:id`) wird nicht erkannt | `rules` + Test in `web/test/route.*.test.ts` |
 | Suchtreffer nicht begrenzt | `gridLimit` |

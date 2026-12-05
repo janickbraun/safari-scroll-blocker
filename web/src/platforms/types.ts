@@ -97,6 +97,13 @@ export interface PlatformConfig {
   id: PlatformId;
   /** Startpfad, auf den gesperrte Routen umgeleitet werden (Instagram). */
   homePath: string;
+  /**
+   * Zusätzliche Auslöser, die per JavaScript die App/den App Store öffnen
+   * (CSS-Selektorliste). Taps darauf werden abgefangen (core/app-guard.ts).
+   * Links mit App-/App-Store-Zielen und Knöpfe wie „App öffnen“ erkennt der
+   * Klick-Schutz ohnehin.
+   */
+  appTriggers?: string;
   /** 'home' = location.replace(homePath); 'startpage' = Erweiterungsseite start.html. */
   leaveTo: 'home' | 'startpage';
   /** Erste passende Regel gewinnt. */

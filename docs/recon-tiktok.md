@@ -60,6 +60,13 @@ Ergebnisse der Erkundung echter Seiten. Jede Zeile hat ein Prüfdatum; bei Websi
 - `/tag/…` mobil: Kopf `challenge-header`, Raster wurde wegen CAPTCHA nicht erreicht.
 - Im Simulator bestätigt: `/` → Startseite, Tipp auf „Home“ (SPA-Navigation) → Startseite, „Entdecken“ und „+“ unsichtbar.
 
+### App-Öffnen-Dialog auf Profilen (mobil, nicht eingeloggt)
+
+- „TikTok ist bei TikTok – TikTok öffnen / Jetzt nicht“: Overlay `div` > `div.app-launch-dialog-polyfill` > … > `[data-e2e="bottom-cta-container"]`.
+- „TikTok öffnen“ ist ein Link auf `https://app-va.tiktokv.com/redirect/?redirect_url=snssdk1233://…` (Fallback über `/download-link/…` → App Store).
+- Am Ende des Profil-Rasters: „Genieße das vollständige App-Erlebnis“ + „TikTok öffnen“. Im Simulator: Dialog ausgeblendet, Tipp auf den Knopf am Rasterende wird verschluckt.
+- **Nicht eingeloggt** öffnen auch die Video-Kacheln eines Profils die App (`snssdk…`). Eingeloggt öffnen sie das Video im Web – deshalb nicht blockiert.
+
 ## Offen (auf dem iPhone mit Web Inspector prüfen)
 
 - [ ] Mobile Markup der Video-Seite: gleicher `#column-list-container`?

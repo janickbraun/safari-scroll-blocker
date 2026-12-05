@@ -77,10 +77,12 @@ a[href="/reels/"], a[href="/reels"] { HIDE }
 
     appPrompts: `
 /* Links/Buttons, die in die App oder den App Store führen */
-a[href^="itms-apps:"], a[href^="itms-appss:"], a[href*="apps.apple.com"],
-a[href^="instagram:"], a[href*="itunes.apple.com"],
-a[href*="/download/?"], a[href^="https://www.instagram.com/download"],
-a[href*="app.link"], a[href*="onelink.me"] { HIDE }
+a[href^="itms-apps:"], a[href^="itms-appss:"], a[href^="itms:"], a[href*="apps.apple.com"],
+a[href^="instagram:"], a[href^="instagram-stories:"], a[href^="fb:"], a[href^="intent:"],
+a[href*="itunes.apple.com"],
+a[href*="/download/?"], a[href^="https://www.instagram.com/download"], a[href^="/download"],
+a[href*="app.link"], a[href*="onelink.me"], a[href*="bnc.lt"], a[href*="adj.st"],
+a[href*="app.adjust.com"], a[href*="page.link"] { HIDE }
 
 /* Dialoge/Sheets, deren Zweck "App öffnen" ist */
 [role="dialog"]:has(a[href*="apps.apple.com"]),
