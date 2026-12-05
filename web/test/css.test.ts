@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCss } from '../src/core/css.ts';
+import { DEFAULT_SETTINGS, switchesFor } from '../src/core/settings.ts';
+import { instagram } from '../src/platforms/instagram.config.ts';
+import { tiktok } from '../src/platforms/tiktok.config.ts';
+
+const base = { leaving: false, playerLock: false, activeFeatures: [] as never[], debug: false };
+
+test('CSS: kein HIDE-Platzhalter bleibt übrig', () => {
+  for (const cfg of [instagram, tiktok]) {
+    for (const routeKind of ['home', 'explore', 'video', 'search_results'] as const) {
+      const css = buildCss(cfg, switchesFor(DEFAULT_SETTINGS, cfg.id), { ...base, routeKind, playerLock: true, activeFeatures: ['ig_reels', 'tt_foryou'] });
+      assert.ok(!/\bHIDE\b|LIMIT1|ROWS/.test(css), `${cfg.id}/${routeKind}`);
+    }
+  }
+});
+
+test('CSS: Login-Seiten bekommen nichts', () => {
+  assert.equal(buildCss(instagram, switchesFor(DEFAULT_SETTINGS, 'instagram'), { ...base, routeKind: 'never_touch' }), '');
+});
+
+test('CSS: Plattform aus → leer', () => {
+  const s = structuredClone(DEFAULT_SETTINGS);
+  s.instagram.enabled = false;
+  assert.equal(buildCss(instagram, switchesFor(s, 'instagram'), { ...base, routeKind: 'home' }), '');
+});
+
+test('CSS: Raster-Limit setzt die Zahl ein', () => {
+  const css = buildCss(tiktok, switchesFor(DEFAULT_SETTINGS, 'tiktok'), { ...base, routeKind: 'search_results' });
+  assert.match(css, /nth-child\(n\+25\)/);
+});
+
+test('CSS: Debug-Modus blendet nicht aus, sondern umrandet', () => {
+  const css = buildCss(instagram, switchesFor(DEFAULT_SETTINGS, 'instagram'), { ...base, debug: true, routeKind: 'home', activeFeatures: ['ig_reels'] });
+  assert.ok(!css.includes('display: none'));
+  assert.ok(css.includes('outline'));
+});

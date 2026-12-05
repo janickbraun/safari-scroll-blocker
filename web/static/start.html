@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="ui.css">
+  <title>TikTok – ohne Feed</title>
+</head>
+<body class="start">
+  <h1>TikTok ohne Feed</h1>
+  <p class="lead">„Für dich“ ist gesperrt. Suche gezielt oder schau, was Freunde machen.</p>
+
+  <form id="search" role="search">
+    <input id="q" type="search" placeholder="Auf TikTok suchen" autocomplete="off" enterkeyhint="search" aria-label="Suchbegriff">
+    <button class="btn" type="submit">Suchen</button>
+  </form>
+
+  <nav>
+    <a id="link-friends" href="https://www.tiktok.com/friends">Freunde<small>Videos von Freunden</small></a>
+    <a id="link-profile" href="https://www.tiktok.com/" hidden>Mein Profil<small id="profile-name"></small></a>
+    <a href="https://www.tiktok.com/messages">Nachrichten<small>Auf dem iPhone evtl. nur mit „Desktop-Website anfordern“</small></a>
+  </nav>
+
+  <script src="start.js"></script>
+</body>
+</html>

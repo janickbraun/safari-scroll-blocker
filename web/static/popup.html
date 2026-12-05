@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="ui.css">
+  <title>Scroll Blocker</title>
+</head>
+<body class="popup">
+  <header>
+    <h1>Scroll Blocker</h1>
+    <p id="status" class="status">…</p>
+  </header>
+
+  <section class="card" id="pause-card">
+    <div id="pause-idle">
+      <button id="pause-start" class="btn">Pausieren …</button>
+      <p class="hint">Sperren kurz aufheben – mit Wartezeit.</p>
+    </div>
+    <div id="pause-wait" hidden>
+      <p class="big" id="pause-count">30</p>
+      <p class="calm">Was suchst du gerade?<br>Atme einmal durch. Wenn du es noch willst, geht es gleich weiter.</p>
+      <button id="pause-cancel" class="btn secondary">Doch nicht</button>
+    </div>
+    <div id="pause-choose" hidden>
+      <p>Wie lange?</p>
+      <div class="row" id="pause-options"></div>
+      <button id="pause-cancel2" class="btn secondary">Doch nicht</button>
+    </div>
+    <div id="pause-active" hidden>
+      <p><strong>Pausiert</strong> bis <span id="pause-until"></span></p>
+      <button id="pause-end" class="btn">Pause beenden</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Instagram</h2>
+    <label class="toggle"><span>Aktiv</span><input type="checkbox" data-key="instagram.enabled"></label>
+    <label class="toggle"><span>Reels-Feed sperren</span><input type="checkbox" data-key="instagram.blockReelsFeed"></label>
+    <label class="toggle"><span>Explore-Raster ausblenden</span><input type="checkbox" data-key="instagram.blockExploreGrid"></label>
+    <label class="toggle"><span>Videos nur einzeln (kein Weiterwischen)</span><input type="checkbox" data-key="instagram.singleVideoLock"></label>
+    <label class="toggle"><span>Auf Profilen durchwischen erlauben</span><input type="checkbox" data-key="instagram.allowProfileSwipe"></label>
+    <label class="toggle"><span>Vorgeschlagene Beiträge ausblenden</span><input type="checkbox" data-key="instagram.hideSuggestedPosts"></label>
+    <label class="toggle"><span>Videos im Home-Feed ausblenden</span><input type="checkbox" data-key="instagram.hideHomeFeedVideos"></label>
+    <label class="toggle"><span>App-Banner ausblenden</span><input type="checkbox" data-key="instagram.hideAppPrompts"></label>
+    <label class="toggle"><span>UI-Feinschliff</span><input type="checkbox" data-key="instagram.uiPolish"></label>
+    <label class="field"><span>Suchtreffer begrenzen auf</span><input type="number" min="0" max="300" step="3" data-key="instagram.searchGridLimit"></label>
+  </section>
+
+  <section class="card">
+    <h2>TikTok</h2>
+    <label class="toggle"><span>Aktiv</span><input type="checkbox" data-key="tiktok.enabled"></label>
+    <label class="toggle"><span>„Für dich“ sperren</span><input type="checkbox" data-key="tiktok.blockForYou"></label>
+    <label class="toggle"><span>„Folge ich“ sperren</span><input type="checkbox" data-key="tiktok.blockFollowing"></label>
+    <label class="toggle"><span>Explore sperren</span><input type="checkbox" data-key="tiktok.blockExplore"></label>
+    <label class="toggle"><span>LIVE sperren</span><input type="checkbox" data-key="tiktok.blockLive"></label>
+    <label class="toggle"><span>„Freunde“ sperren</span><input type="checkbox" data-key="tiktok.blockFriends"></label>
+    <label class="toggle"><span>Videos nur einzeln (kein Weiterwischen)</span><input type="checkbox" data-key="tiktok.singleVideoLock"></label>
+    <label class="toggle"><span>Auf Profilen durchwischen erlauben</span><input type="checkbox" data-key="tiktok.allowProfileSwipe"></label>
+    <label class="toggle"><span>App-Banner ausblenden</span><input type="checkbox" data-key="tiktok.hideAppPrompts"></label>
+    <label class="toggle"><span>UI-Feinschliff</span><input type="checkbox" data-key="tiktok.uiPolish"></label>
+    <label class="field"><span>Suchtreffer begrenzen auf</span><input type="number" min="0" max="300" step="1" data-key="tiktok.searchGridLimit"></label>
+    <label class="field"><span>Dein Benutzername (für die Startseite)</span><input type="text" placeholder="ohne @" autocapitalize="off" autocorrect="off" spellcheck="false" data-key="tiktok.username"></label>
+  </section>
+
+  <section class="card">
+    <h2>Entwicklung</h2>
+    <label class="toggle"><span>Debug-Modus (Umrisse statt Ausblenden, Konsole)</span><input type="checkbox" data-key="general.debugMode"></label>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

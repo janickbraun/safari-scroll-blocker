@@ -1,0 +1,10 @@
+{
+  "extension_name": {
+    "message": "Scroll Blocker",
+    "description": "Name der Erweiterung"
+  },
+  "extension_description": {
+    "message": "Sperrt die Endlos-Feeds auf Instagram und TikTok. DMs, Suche, Profile und Stories bleiben.",
+    "description": "Beschreibung der Erweiterung"
+  }
+}
